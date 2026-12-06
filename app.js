@@ -502,7 +502,7 @@
       if (g.r > W - m) T.x -= g.r - (W - m); if (g.b > VH - m) T.y -= g.b - (VH - m); if (g.t < 90) T.y += 90 - g.t;
       g = gl(T.x, T.y); if (g.t < face.b && g.b > face.t && g.l < face.r && g.r > face.l) T.x += face.r + 12 - g.l;
       var far = 0; [[0, 0], [W, 0], [0, VH], [W, VH]].forEach(function (c) { far = Math.max(far, Math.hypot(c[0] - T.x, c[1] - T.y)); });
-      G = { W: W, VH: VH, dpr: dpr, s0: s0, T: T, sMax: far / (PV.r * s0) * 1.02 }; last = -1;
+      G = { W: W, VH: VH, dpr: dpr, s0: s0, T: T, sMax: far / (PV.r * s0) * 1.13 }; last = -1;   // 1.13: even the .9 safety disc passes the far corner
     }
     function render(p) {
       if (p === last) return; last = p;
@@ -513,8 +513,16 @@
       var e = u * u * (3 - 2 * u), s = g.s0 * Math.exp(Math.log(g.sMax) * e), fs = RF * s;
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#FFC21A'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
-      ctx.font = '900 ' + (fs * g.dpr).toFixed(2) + 'px ' + FONT; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(GL, (g.T.x - PV.px * s) * g.dpr, (g.T.y - PV.py * s) * g.dpr);
+      /* browsers clamp a font size at about 10 000 px (the glyph then lands off-screen and the stage goes solid yellow),
+         so the size is split: the font never exceeds 2048 px and the rest is a canvas scale (still vector, still crisp) */
+      var F = fs * g.dpr, base = Math.min(F, 2048), k = F / base;
+      ctx.setTransform(k, 0, 0, k, (g.T.x - PV.px * s) * g.dpr, (g.T.y - PV.py * s) * g.dpr);
+      ctx.font = '900 ' + base.toFixed(2) + 'px ' + FONT; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(GL, 0, 0);
+      /* safety net: the disc inscribed in the ink at the pivot. Inside the glyph it changes nothing; if an engine ever
+         fails to draw the giant glyph, the window still opens steadily and ends on the whole photo. */
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath(); ctx.arc(g.T.x * g.dpr, g.T.y * g.dpr, PV.r * s * g.dpr * .9, 0, 6.2832); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
     }
     function target() { var r = fig.getBoundingClientRect(); return clamp(-r.top / (r.height - G.VH), 0, 1); }
@@ -598,7 +606,7 @@
      progress. ONE canvas lies over the picture inside its figure (no text there); once the real image is fully painted
      the canvas is hidden, so the end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh;
      otherwise IntersectionObserver plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
-  var life = null, V = '202612060837';
+  var life = null, V = '202612060849';
   function Paint(sec, pinned) {
     var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
