@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="page-pubs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,126 +8,172 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="林彥光的 27 篇代表著作｜2018 至 2026 年">
 <meta property="og:description" content="林彥光 2018 至 2026 年在運動與健康領域的 27 篇代表著作，依年份排列，附作者與期刊。">
-<meta name="theme-color" content="#f8f1e3">
+<meta property="og:image" content="https://robbinlin.github.io/linmyself/img/portrait-snow.jpg">
+<meta property="og:url" content="https://robbinlin.github.io/linmyself/publications.html">
+<meta name="theme-color" content="#FFC21A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>html{background:#FFC21A}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202611220631">
-<script>document.documentElement.classList.add('js')</script>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612060837">
+<script>
+/* gate: .js always; .anim only when motion is allowed; 2.5 s failsafe drops every hidden-until-animated state */
+(function(){var d=document.documentElement,c=d.classList,q=location.search,pref='',rm=false,pt='';
+try{pref=localStorage.getItem('lyk-motion')||''}catch(e){}
+try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+try{pt=sessionStorage.getItem('lyk-pt')||'';sessionStorage.removeItem('lyk-pt')}catch(e){}
+var still=/[?&]still=1(&|$)/.test(q)||pref==='off'||(rm&&pref!=='on');
+c.add('js');c.add(still?'still':'anim');if(pt&&!still)c.add('pt-in');if(pt==='27'&&!still)c.add('pt-27');
+window.__motion=!still;window.__ready=false;
+window.__failsafe=function(){c.remove('pt-in','pt-27');if(c.contains('anim')){c.remove('anim');c.add('still','failsafe');window.__motion=false}};
+setTimeout(function(){if(!window.__ready)window.__failsafe()},2500);
+})();
+</script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
+
 <header class="nav">
-  <div class="wrap nav__bar">
-    <a class="nav__brand" href="index.html#top"><span class="seal" aria-hidden="true">彥光</span>林彥光</a>
-    <nav class="nav__links" aria-label="主選單">
-      <a href="index.html#teaching">教學</a>
-      <a href="index.html#tools">工具</a>
-      <a href="index.html#research">研究</a>
-      <a href="index.html#talks">演講</a>
-      <a class="nav__mail" href="mailto:robbinlin@ntsu.edu.tw">來信</a>
-    </nav>
-  </div>
+  <a class="nav__brand" href="index.html#top"><span class="seal" aria-hidden="true">彥光</span><span class="nav__name">林彥光</span></a>
+  <nav class="nav__links" aria-label="主選單">
+    <a href="index.html#teaching">教學</a>
+    <a href="index.html#tools">工具</a>
+    <a href="index.html#research">研究</a>
+    <a href="index.html#talks">演講</a>
+    <a class="nav__mail" href="mailto:robbinlin@ntsu.edu.tw">來信</a>
+  </nav>
 </header>
 
 <main id="main">
-  <div class="wrap page-head" id="top">
-    <p class="sec__no">Publications</p>
-    <h1 class="sec__title"><span class="mask"><span>27 篇代表著作</span></span></h1>
-    <p>運動與健康領域，2018 至 2026 年，由新到舊。</p>
-    <a class="textlink" href="index.html">回到首頁</a>
-  </div>
-  <section class="sec sec--paper" style="padding-top: 24px">
-    <div class="wrap">
-      <form class="finder" role="search" onsubmit="return false">
-        <div class="finder__field">
-          <label for="q">搜尋著作</label>
-          <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="例如 sarcopenia、marathon">
-        </div>
-        <div class="finder__years" role="group" aria-label="依年份篩選"><button class="chip is-on" type="button" data-year="" aria-pressed="true">全部</button><button class="chip num" type="button" data-year="2026" aria-pressed="false">2026</button><button class="chip num" type="button" data-year="2025" aria-pressed="false">2025</button><button class="chip num" type="button" data-year="2024" aria-pressed="false">2024</button><button class="chip num" type="button" data-year="2023" aria-pressed="false">2023</button><button class="chip num" type="button" data-year="2022" aria-pressed="false">2022</button><button class="chip num" type="button" data-year="2021" aria-pressed="false">2021</button><button class="chip num" type="button" data-year="2020" aria-pressed="false">2020</button><button class="chip num" type="button" data-year="2019" aria-pressed="false">2019</button><button class="chip num" type="button" data-year="2018" aria-pressed="false">2018</button></div>
-        <p class="finder__count" role="status" aria-live="polite">共 27 篇</p>
-      </form>
-      <div class="publist">
-      <h2 class="year-head num reveal">2026</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">Machine Learning Approaches to Identify Physical, Psychological, and Social Predictors of Worsening Frailty Transitions Among Community-Dwelling Older Adults: A Longitudinal Study</p><p class="pub__src">IH Chen, TP Yeh, YH Tang, FL Kuo, CH Chen, YK Lin　<i>Geriatrics &amp; Gerontology International 26 (4), e70467</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Associations between the standard deviation of apparent temperature and sudden cardiac arrest during the Taipei Marathon, 2013–2024</p><p class="pub__src">YH Lin, C Chen, SL Hsieh, PY Chen, TI Hsia, CK How, YK Lin, YH Chiu, ...　<i>Frontiers in Physiology 17, 1843910</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Loneliness and sarcopenia in aged care: the mediating role of fatigability</p><p class="pub__src">TP Yeh, YK Lin, FL Kuo, PJ Liu, D Bai, IH Chen　<i>Innovation in Aging 10 (6), igag023</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2025</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">Sport fans’ curiosity and impulsive buying: mediation of social media use intensity</p><p class="pub__src">CY Chen, YL Chou, YH Lin, YK Lin　<i>Frontiers in Sports and Active Living 7, 1519003</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Effect of technology-aided training on physiological and psychological sports performance: moderation analysis of sport involvement</p><p class="pub__src">YC Yu, CY Chen, WC Chen, YK Lin, SC Lu　<i>PLOS ONE 20 (6), e0325885</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Sleep quality and possible sarcopenia in community-dwelling older adults: physical and mental fatigability as mediators</p><p class="pub__src">TP Yeh, YK Lin, FL Kuo, PJ Liu, LC Chen, D Bai, IH Chen　<i>BMC Geriatrics 26 (1), 230</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2024</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">The effect of progressive exercise prescription for group exercise guidance for Taiwan seniors and integrated care for old people: post-event movement observation</p><p class="pub__src">YT Hsueh, YK Lin, SC Cheng　<i>Preventive Medicine Reports 42, 102728</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Cardiac autonomic regulation following a 246-km mountain ultra-marathon: An observational study</p><p class="pub__src">IH Tsai, WF Kao, CK How, LH Li, YK Lin, LC Kung, YH Chiu, DK Chien, ...　<i>Medicine 103 (27), e38756</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="zh-Hant">線上直播階梯有氧和拳擊有氧團體課程對體適能表現及停止訓練後之影響</p><p class="pub__src">薛盈婷， 林彥光， 鄭世忠　<i>臺灣體育學術研究, 1-21</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2023</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">Effects of online video sport spectatorship on the subjective well-being of college students: the moderating effect of sport involvement</p><p class="pub__src">YH Lin, CY Chen, YK Lin, CY Lee, CY Cheng　<i>International Journal of Environmental Research and Public Health 20 (5), 4381</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Asset Specificity Perspective: An Alternative Explanation of Sports Fans’ Loyalty and Behavioral Intention</p><p class="pub__src">CY Chen, YH Lin, YK Lin, CY Lee, MC Chuang　<i>Int. J. Sport Psychol 54, 334-347</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Cardioprotective potential of lithium and role of fractalkine in euthymic patients with bipolar disorder</p><p class="pub__src">PH Chen, CY Hsiao, SJ Chiang, RS Shen, YK Lin, KH Chung, SY Tsai　<i>Australian &amp; New Zealand Journal of Psychiatry 57 (1), 104-114</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2022</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">The relationship between physical activity trajectories and frailty: a 20-year prospective cohort among community-dwelling older people</p><p class="pub__src">YK Lin, CY Chen, DST Cheung, J Montayre, CY Lee, MH Ho　<i>BMC Geriatrics 22 (1), 867</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Longitudinal effects of a combined program of pelvic floor muscle training and yoga on genitourinary symptoms in asian women of older age: a randomized experimental study</p><p class="pub__src">HT Chao, PC Chang, YK Lin, WC Huang, CC Wu, LI Chang, YM Liao　<i>Geriatric Nursing 46, 27-38</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Robustness of autoencoders for establishing psychometric properties based on small sample sizes: Results from a Monte Carlo simulation study and a sports fan curiosity study</p><p class="pub__src">YK Lin, CY Lee, CY Chen　<i>PeerJ Computer Science 8, e782</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2021</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">Visual hallucinations in 246-km mountain ultra-marathoners: an observational study</p><p class="pub__src">MK Huang, KS Chang, WF Kao, LH Li, CK How, SH Wang, YK Lin, ...　<i>Journal of Physiological Investigation 64 (5), 225-231</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Electrical Cardiometry and Cardiac Biomarkers in 24-h and 48-h Ultramarathoners</p><p class="pub__src">CH Liu, LH Li, ML Chang, WF Kao, CK How, JI Lai, YK Lin, YH Chiu, ...　<i>International Journal of Sports Medicine 42 (11), 1035-1042</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Effects of parental education on screen time, sleep disturbances, and psychosocial adaptation among Asian preschoolers: a randomized controlled study</p><p class="pub__src">MSNYM Lin, PDSY Kuo, YK Chang, EDPC Lin, PDYK Lin, EDPH Lee, ...　<i>Journal of pediatric nursing 56, e27-e34</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2020</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">Skeletal muscle ratio: a complete mediator of physical activity and HbA1C in type 2 diabetes</p><p class="pub__src">ST Wang, YK Lin, SF Weng, CL Huang, HC Huang, YC Chiu, S Hu　<i>Biological research for nursing 22 (4), 536-543</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Predicting exercise intentions and behaviors of Taiwanese children in a longitudinal sample</p><p class="pub__src">PH Lee, SY Kuo, TS Ou, YK Lin, MJ Chi, SR Chen, PC Lin, HR Lai　<i>Journal of pediatric nursing 51, e50-e56</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Observations of the exercise-induced interarm blood pressure difference</p><p class="pub__src">MA Walsh, MM Clarke, SR Allen, ME Holmstrup, YK Lin, BT Jensen　<i>Translational Journal of the American College of Sports Medicine 5 (11), 1-6</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2019</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">Lumbar muscle volume in postmenopausal women with osteoporotic compression fractures: quantitative measurement using MRI</p><p class="pub__src">CWC Huang, IJ Tseng, SW Yang, YK Lin, WP Chan　<i>European radiology 29 (9), 4999-5006</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Reflective or impulsive buying or both? Evidence from the sport merchandise consumption context</p><p class="pub__src">CY Chen, YH Lin, CY Lee, YK Lin, MC Chuang, KN Lee　<i>Social Behavior and Personality: an international journal 47 (11), 1-8</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Sleep quality mediates the relationship between work–family conflicts and the self-perceived health status among hospital nurses</p><p class="pub__src">SY Cheng, PC Lin, YK Chang, YK Lin, PH Lee, SR Chen　<i>Journal of nursing management 27 (2), 381-387</i></p></div></li>
-      </ul>
-      <h2 class="year-head num reveal">2018</h2>
-      <ul class="pubs reveal" data-stagger>
-        <li class="pub"><div><p class="pub__title" lang="en">CE: Original Research: Physical activity among Chinese American immigrants with prediabetes or type 2 diabetes</p><p class="pub__src">HH Sophia, RF Mei, S Liu, YK Lin, WY Chang　<i>AJN The American Journal of Nursing 118 (2), 24-32</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Physical activity of Chinese American immigrants with type 2 diabetes/prediabetes: a mixed method study</p><p class="pub__src">M Fu, S Liu, YK Lin, WY Chan　<i>The American journal of nursing 118 (2), 24</i></p></div></li>
-        <li class="pub"><div><p class="pub__title" lang="en">Social support and factors associated with self-efficacy among acute-care nurse practitioners</p><p class="pub__src">SH Hu, YM Yu, WY Chang, YK Lin　<i>Journal of clinical nursing 27 (3-4), 876-882</i></p></div></li>
-      </ul>
-        <p class="finder__empty" hidden>沒有符合的著作，換個關鍵字試試。</p>
+  <section class="phero" id="top" aria-labelledby="pubs-h">
+    <div class="phero__top">
+      <h1 class="phero__h" id="pubs-h"><span class="phero__n" data-count>27</span> <span class="phero__t">篇代表著作</span></h1>
+      <div class="phero__side">
+        <p class="phero__sub">運動與健康領域，2018 至 2026 年，由新到舊。</p>
+        <a class="btn btn--line" href="index.html"><svg class="arr arr--back" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5"/></svg>回到首頁</a>
       </div>
     </div>
+    <form class="finder" role="search" hidden>
+      <label class="vh" for="q">搜尋著作</label>
+      <input id="q" name="q" type="search" placeholder="搜尋著作" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button class="finder__clear" type="button" hidden>清掉</button>
+    </form>
+    <div class="yearbar">
+      <a class="year year--all" href="#list" data-year=""><b class="year__label">全部</b></a>
+      <nav class="years" aria-label="依年份">
+        <a class="year" href="#y2026" data-year="2026" style="--yc:#F4742B"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2026</b></a>
+        <a class="year" href="#y2025" data-year="2025" style="--yc:#F08A00"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2025</b></a>
+        <a class="year" href="#y2024" data-year="2024" style="--yc:#FFA51F"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2024</b></a>
+        <a class="year" href="#y2023" data-year="2023" style="--yc:#FFC21A"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2023</b></a>
+        <a class="year" href="#y2022" data-year="2022" style="--yc:#DCCB4C"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2022</b></a>
+        <a class="year" href="#y2021" data-year="2021" style="--yc:#A9C36E"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2021</b></a>
+        <a class="year" href="#y2020" data-year="2020" style="--yc:#84BE9A"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2020</b></a>
+        <a class="year" href="#y2019" data-year="2019" style="--yc:#6BB3CF"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2019</b></a>
+        <a class="year" href="#y2018" data-year="2018" style="--yc:#7AA5EE"><span class="year__cells" aria-hidden="true"><i></i><i></i><i></i></span><b class="year__label">2018</b></a>
+      </nav>
+    </div>
+    <p class="finder__count" role="status" aria-live="polite">共 27 篇</p>
   </section>
+
+  <div class="plist" id="list">
+    <section class="yr" id="y2026" data-year="2026" style="--yc:#F4742B" aria-labelledby="h2026">
+      <h2 class="yr__year" id="h2026">2026</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">Machine Learning Approaches to Identify Physical, Psychological, and Social Predictors of Worsening Frailty Transitions Among Community-Dwelling Older Adults: A Longitudinal Study</p><p class="pub__by">IH Chen, TP Yeh, YH Tang, FL Kuo, CH Chen, <b class="me">YK Lin</b></p><p class="pub__src">Geriatrics &amp; Gerontology International 26 (4), e70467</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Associations between the standard deviation of apparent temperature and sudden cardiac arrest during the Taipei Marathon, 2013–2024</p><p class="pub__by">YH Lin, C Chen, SL Hsieh, PY Chen, TI Hsia, CK How, <b class="me">YK Lin</b>, YH Chiu, ...</p><p class="pub__src">Frontiers in Physiology 17, 1843910</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Loneliness and sarcopenia in aged care: the mediating role of fatigability</p><p class="pub__by">TP Yeh, <b class="me">YK Lin</b>, FL Kuo, PJ Liu, D Bai, IH Chen</p><p class="pub__src">Innovation in Aging 10 (6), igag023</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2025" data-year="2025" style="--yc:#F08A00" aria-labelledby="h2025">
+      <h2 class="yr__year" id="h2025">2025</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">Sport fans’ curiosity and impulsive buying: mediation of social media use intensity</p><p class="pub__by">CY Chen, YL Chou, YH Lin, <b class="me">YK Lin</b></p><p class="pub__src">Frontiers in Sports and Active Living 7, 1519003</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Effect of technology-aided training on physiological and psychological sports performance: moderation analysis of sport involvement</p><p class="pub__by">YC Yu, CY Chen, WC Chen, <b class="me">YK Lin</b>, SC Lu</p><p class="pub__src">PLOS ONE 20 (6), e0325885</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Sleep quality and possible sarcopenia in community-dwelling older adults: physical and mental fatigability as mediators</p><p class="pub__by">TP Yeh, <b class="me">YK Lin</b>, FL Kuo, PJ Liu, LC Chen, D Bai, IH Chen</p><p class="pub__src">BMC Geriatrics 26 (1), 230</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2024" data-year="2024" style="--yc:#FFA51F" aria-labelledby="h2024">
+      <h2 class="yr__year" id="h2024">2024</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">The effect of progressive exercise prescription for group exercise guidance for Taiwan seniors and integrated care for old people: post-event movement observation</p><p class="pub__by">YT Hsueh, <b class="me">YK Lin</b>, SC Cheng</p><p class="pub__src">Preventive Medicine Reports 42, 102728</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Cardiac autonomic regulation following a 246-km mountain ultra-marathon: An observational study</p><p class="pub__by">IH Tsai, WF Kao, CK How, LH Li, <b class="me">YK Lin</b>, LC Kung, YH Chiu, DK Chien, ...</p><p class="pub__src">Medicine 103 (27), e38756</p></li>
+        <li class="pub"><p class="pub__title" lang="zh-Hant">線上直播階梯有氧和拳擊有氧團體課程對體適能表現及停止訓練後之影響</p><p class="pub__by">薛盈婷， <b class="me">林彥光</b>， 鄭世忠</p><p class="pub__src">臺灣體育學術研究, 1-21</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2023" data-year="2023" style="--yc:#FFC21A" aria-labelledby="h2023">
+      <h2 class="yr__year" id="h2023">2023</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">Effects of online video sport spectatorship on the subjective well-being of college students: the moderating effect of sport involvement</p><p class="pub__by">YH Lin, CY Chen, <b class="me">YK Lin</b>, CY Lee, CY Cheng</p><p class="pub__src">International Journal of Environmental Research and Public Health 20 (5), 4381</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Asset Specificity Perspective: An Alternative Explanation of Sports Fans’ Loyalty and Behavioral Intention</p><p class="pub__by">CY Chen, YH Lin, <b class="me">YK Lin</b>, CY Lee, MC Chuang</p><p class="pub__src">Int. J. Sport Psychol 54, 334-347</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Cardioprotective potential of lithium and role of fractalkine in euthymic patients with bipolar disorder</p><p class="pub__by">PH Chen, CY Hsiao, SJ Chiang, RS Shen, <b class="me">YK Lin</b>, KH Chung, SY Tsai</p><p class="pub__src">Australian &amp; New Zealand Journal of Psychiatry 57 (1), 104-114</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2022" data-year="2022" style="--yc:#DCCB4C" aria-labelledby="h2022">
+      <h2 class="yr__year" id="h2022">2022</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">The relationship between physical activity trajectories and frailty: a 20-year prospective cohort among community-dwelling older people</p><p class="pub__by"><b class="me">YK Lin</b>, CY Chen, DST Cheung, J Montayre, CY Lee, MH Ho</p><p class="pub__src">BMC Geriatrics 22 (1), 867</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Longitudinal effects of a combined program of pelvic floor muscle training and yoga on genitourinary symptoms in asian women of older age: a randomized experimental study</p><p class="pub__by">HT Chao, PC Chang, <b class="me">YK Lin</b>, WC Huang, CC Wu, LI Chang, YM Liao</p><p class="pub__src">Geriatric Nursing 46, 27-38</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Robustness of autoencoders for establishing psychometric properties based on small sample sizes: Results from a Monte Carlo simulation study and a sports fan curiosity study</p><p class="pub__by"><b class="me">YK Lin</b>, CY Lee, CY Chen</p><p class="pub__src">PeerJ Computer Science 8, e782</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2021" data-year="2021" style="--yc:#A9C36E" aria-labelledby="h2021">
+      <h2 class="yr__year" id="h2021">2021</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">Visual hallucinations in 246-km mountain ultra-marathoners: an observational study</p><p class="pub__by">MK Huang, KS Chang, WF Kao, LH Li, CK How, SH Wang, <b class="me">YK Lin</b>, ...</p><p class="pub__src">Journal of Physiological Investigation 64 (5), 225-231</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Electrical Cardiometry and Cardiac Biomarkers in 24-h and 48-h Ultramarathoners</p><p class="pub__by">CH Liu, LH Li, ML Chang, WF Kao, CK How, JI Lai, <b class="me">YK Lin</b>, YH Chiu, ...</p><p class="pub__src">International Journal of Sports Medicine 42 (11), 1035-1042</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Effects of parental education on screen time, sleep disturbances, and psychosocial adaptation among Asian preschoolers: a randomized controlled study</p><p class="pub__by">MSNYM Lin, PDSY Kuo, YK Chang, EDPC Lin, <b class="me">PDYK Lin</b>, EDPH Lee, ...</p><p class="pub__src">Journal of pediatric nursing 56, e27-e34</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2020" data-year="2020" style="--yc:#84BE9A" aria-labelledby="h2020">
+      <h2 class="yr__year" id="h2020">2020</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">Skeletal muscle ratio: a complete mediator of physical activity and HbA1C in type 2 diabetes</p><p class="pub__by">ST Wang, <b class="me">YK Lin</b>, SF Weng, CL Huang, HC Huang, YC Chiu, S Hu</p><p class="pub__src">Biological research for nursing 22 (4), 536-543</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Predicting exercise intentions and behaviors of Taiwanese children in a longitudinal sample</p><p class="pub__by">PH Lee, SY Kuo, TS Ou, <b class="me">YK Lin</b>, MJ Chi, SR Chen, PC Lin, HR Lai</p><p class="pub__src">Journal of pediatric nursing 51, e50-e56</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Observations of the exercise-induced interarm blood pressure difference</p><p class="pub__by">MA Walsh, MM Clarke, SR Allen, ME Holmstrup, <b class="me">YK Lin</b>, BT Jensen</p><p class="pub__src">Translational Journal of the American College of Sports Medicine 5 (11), 1-6</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2019" data-year="2019" style="--yc:#6BB3CF" aria-labelledby="h2019">
+      <h2 class="yr__year" id="h2019">2019</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">Lumbar muscle volume in postmenopausal women with osteoporotic compression fractures: quantitative measurement using MRI</p><p class="pub__by">CWC Huang, IJ Tseng, SW Yang, <b class="me">YK Lin</b>, WP Chan</p><p class="pub__src">European radiology 29 (9), 4999-5006</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Reflective or impulsive buying or both? Evidence from the sport merchandise consumption context</p><p class="pub__by">CY Chen, YH Lin, CY Lee, <b class="me">YK Lin</b>, MC Chuang, KN Lee</p><p class="pub__src">Social Behavior and Personality: an international journal 47 (11), 1-8</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Sleep quality mediates the relationship between work–family conflicts and the self-perceived health status among hospital nurses</p><p class="pub__by">SY Cheng, PC Lin, YK Chang, <b class="me">YK Lin</b>, PH Lee, SR Chen</p><p class="pub__src">Journal of nursing management 27 (2), 381-387</p></li>
+      </ol>
+    </section>
+    <section class="yr" id="y2018" data-year="2018" style="--yc:#7AA5EE" aria-labelledby="h2018">
+      <h2 class="yr__year" id="h2018">2018</h2>
+      <ol class="pubs">
+        <li class="pub"><p class="pub__title" lang="en">CE: Original Research: Physical activity among Chinese American immigrants with prediabetes or type 2 diabetes</p><p class="pub__by">HH Sophia, RF Mei, S Liu, <b class="me">YK Lin</b>, WY Chang</p><p class="pub__src">AJN The American Journal of Nursing 118 (2), 24-32</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Physical activity of Chinese American immigrants with type 2 diabetes/prediabetes: a mixed method study</p><p class="pub__by">M Fu, S Liu, <b class="me">YK Lin</b>, WY Chan</p><p class="pub__src">The American journal of nursing 118 (2), 24</p></li>
+        <li class="pub"><p class="pub__title" lang="en">Social support and factors associated with self-efficacy among acute-care nurse practitioners</p><p class="pub__by">SH Hu, YM Yu, WY Chang, <b class="me">YK Lin</b></p><p class="pub__src">Journal of clinical nursing 27 (3-4), 876-882</p></li>
+      </ol>
+    </section>
+    <p class="finder__empty" hidden>找不到。換個關鍵字試試。</p>
+    <p class="finder__aside" hidden><span class="finder__aside-n"></span><button class="btn btn--line" type="button" data-reset>全部放回來</button></p>
+  </div>
 </main>
 
-<footer class="contact" id="contact">
-  <svg class="contact__curve reveal" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path class="draw" pathLength="1" d="M0.0,291.4 L8.6,291.3 L17.1,291.2 L25.7,291.0 L34.3,290.9 L42.9,290.7 L51.4,290.4 L60.0,290.2 L68.6,289.9 L77.1,289.5 L85.7,289.1 L94.3,288.6 L102.9,288.1 L111.4,287.5 L120.0,286.8 L128.6,286.0 L137.1,285.2 L145.7,284.2 L154.3,283.1 L162.9,281.9 L171.4,280.5 L180.0,279.0 L188.6,277.3 L197.1,275.4 L205.7,273.4 L214.3,271.2 L222.9,268.7 L231.4,266.0 L240.0,263.1 L248.6,260.0 L257.1,256.5 L265.7,252.9 L274.3,248.9 L282.9,244.7 L291.4,240.2 L300.0,235.3 L308.6,230.2 L317.1,224.8 L325.7,219.2 L334.3,213.2 L342.9,206.9 L351.4,200.4 L360.0,193.7 L368.6,186.7 L377.1,179.5 L385.7,172.0 L394.3,164.5 L402.9,156.8 L411.4,148.9 L420.0,141.0 L428.6,133.1 L437.1,125.2 L445.7,117.3 L454.3,109.4 L462.9,101.7 L471.4,94.2 L480.0,86.9 L488.6,79.9 L497.1,73.2 L505.7,66.8 L514.3,60.8 L522.9,55.2 L531.4,50.1 L540.0,45.6 L548.6,41.5 L557.1,38.1 L565.7,35.2 L574.3,32.9 L582.9,31.3 L591.4,30.3 L600.0,30.0 L608.6,30.3 L617.1,31.3 L625.7,32.9 L634.3,35.2 L642.9,38.1 L651.4,41.5 L660.0,45.6 L668.6,50.1 L677.1,55.2 L685.7,60.8 L694.3,66.8 L702.9,73.2 L711.4,79.9 L720.0,86.9 L728.6,94.2 L737.1,101.7 L745.7,109.4 L754.3,117.3 L762.9,125.2 L771.4,133.1 L780.0,141.0 L788.6,148.9 L797.1,156.8 L805.7,164.5 L814.3,172.0 L822.9,179.5 L831.4,186.7 L840.0,193.7 L848.6,200.4 L857.1,206.9 L865.7,213.2 L874.3,219.2 L882.9,224.8 L891.4,230.2 L900.0,235.3 L908.6,240.2 L917.1,244.7 L925.7,248.9 L934.3,252.9 L942.9,256.5 L951.4,260.0 L960.0,263.1 L968.6,266.0 L977.1,268.7 L985.7,271.2 L994.3,273.4 L1002.9,275.4 L1011.4,277.3 L1020.0,279.0 L1028.6,280.5 L1037.1,281.9 L1045.7,283.1 L1054.3,284.2 L1062.9,285.2 L1071.4,286.0 L1080.0,286.8 L1088.6,287.5 L1097.1,288.1 L1105.7,288.6 L1114.3,289.1 L1122.9,289.5 L1131.4,289.9 L1140.0,290.2 L1148.6,290.4 L1157.1,290.7 L1165.7,290.9 L1174.3,291.0 L1182.9,291.2 L1191.4,291.3 L1200.0,291.4"/></svg>
-  <div class="wrap">
-    <p class="contact__quote reveal"><span class="mask"><span>熱愛資料科學，</span></span><span class="mask"><span>不怕清資料清到<em>髒兮兮</em>。</span></span></p>
-    <div class="contact__row reveal">
-      <a class="btn" href="mailto:robbinlin@ntsu.edu.tw">寄信給林彥光<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5"/></svg></a>
-      <button class="copybtn" type="button" data-copy="robbinlin@ntsu.edu.tw" data-label="複製信箱" data-done="已複製"><span class="copybtn__text">複製信箱</span></button>
-      <span class="contact__who">歡迎與本實驗室聯繫</span>
-      <span class="copybtn__status" role="status" aria-live="polite"></span>
-    </div>
-    <div class="foot">
-      <span class="foot__brand"><span class="seal" aria-hidden="true">彥光</span>林彥光</span>
-      <nav aria-label="頁尾">
-        <a href="index.html#teaching">教學</a><a href="index.html#tools">工具</a><a href="index.html#research">研究</a><a href="index.html#talks">演講</a><a href="index.html#lab">實驗室</a><a href="index.html#career">經歷</a><a href="index.html#life">講台之外</a>
-      </nav>
-      <span>&copy; 2026 林彥光　資料科學家</span>
-    </div>
+<footer class="sec sec--contact" id="contact">
+  <p class="motto"><span class="motto__l">熱愛資料科學，</span><span class="motto__l">不怕清資料清到<em class="grubby" data-text="髒兮兮">髒兮兮</em>。</span></p>
+  <div class="contact__row">
+    <a class="btn btn--big" href="mailto:robbinlin@ntsu.edu.tw">寄信給林彥光<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></a>
+    <button class="btn btn--line btn--big copybtn" type="button" data-copy="robbinlin@ntsu.edu.tw" data-label="複製信箱" data-done="已複製"><span class="copybtn__text">複製信箱</span></button>
+    <span class="contact__who">歡迎與本實驗室聯繫</span>
+    <span class="copybtn__status" role="status" aria-live="polite"></span>
+  </div>
+  <div class="foot">
+    <a class="foot__brand" href="index.html#top"><span class="seal" aria-hidden="true">彥光</span>林彥光</a>
+    <nav aria-label="頁尾">
+      <a href="index.html#teaching">教學</a><a href="index.html#tools">工具</a><a href="index.html#research">研究</a><a href="index.html#talks">演講</a><a href="index.html#lab">實驗室</a><a href="index.html#career">經歷</a><a href="index.html#life">講台之外</a>
+    </nav>
+    <span class="foot__copy">&copy; 2026 林彥光　資料科學家</span>
   </div>
 </footer>
-<script src="script.js?v=202611220631" defer></script>
+
+<button class="motion" type="button" aria-pressed="true" hidden><span class="motion__dot" aria-hidden="true"></span>動態 <b class="motion__state">開</b></button>
+
+<script src="app.js?v=202612060837" defer></script>
+<script src="pubs.js?v=202612060837" defer></script>
 </body>
 </html>
