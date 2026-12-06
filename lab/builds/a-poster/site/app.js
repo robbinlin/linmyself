@@ -15,6 +15,12 @@
   var smooth = function (u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
   var outBack = function (u) { u = clamp(u, 0, 1); var c = 1.9, k = u - 1; return 1 + (c + 1) * k * k * k + c * k * k; };
   var hero = null, track = null, aperture = null;
+  /* after a pin changes the page height, land on the hash again (#life lands on its finished picture) */
+  function jumpHash() {
+    if (location.hash.length < 2) return;
+    if (location.hash === '#life' && life && life.pinned && life.endY() != null) { window.scrollTo(0, Math.round(life.endY())); return; }
+    var t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView();
+  }
 
   /* ───────── 動態 開／關 ───────── */
   function initPill() {
@@ -24,7 +30,7 @@
     b.addEventListener('click', function () {
       try { localStorage.setItem('lyk-motion', MOTION ? 'off' : 'on'); } catch (e) {}
       if (MOTION) {                       // off: drop to the finished static composition, live
-        MOTION = window.__motion = false; if (hero) { hero.destroy(); hero = null; } if (track) { track.destroy(); track = null; } if (aperture) { aperture.destroy(); aperture = null; } if (toolsOff) { toolsOff(); toolsOff = null; }
+        MOTION = window.__motion = false; if (hero) { hero.destroy(); hero = null; } if (track) { track.destroy(); track = null; } if (aperture) { aperture.destroy(); aperture = null; } if (toolsOff) { toolsOff(); toolsOff = null; } if (life) { life.destroy(); life = null; } rubs.forEach(function (r) { r.destroy(); }); rubs = []; if (sourceOff) { sourceOff(); sourceOff = null; } if (careerOff) { careerOff(); careerOff = null; } if (talksOff) { talksOff(); talksOff = null; } if (labOff) { labOff(); labOff = null; }
         C.remove('anim', 'intro', 'engine', 'pt-in', 'pt-out'); C.add('still'); paint();
       } else {                            // on: start clean
         var had = qs.has('still'); qs.delete('still'); var q = qs.toString(); if (had) location.href = location.pathname + (q ? '?' + q : '') + location.hash; else location.reload();
@@ -351,13 +357,14 @@
         var base = probe.offsetTop; probe.remove();
         var it = items[i], ic = getComputedStyle(it), pos = (ic.getPropertyValue('--pos') || '50% 0').trim().split(/\s+/), size = parseFloat(ic.getPropertyValue('--size')) || 100;
         var iw = w * size / 100, ih = iw * (o.img.getAttribute('height') / o.img.getAttribute('width')), ix = (w - iw) * parseFloat(pos[0]) / 100, iy = (h - ih) * parseFloat(pos[1] || 50) / 100;
-        var id = 'tw' + (++uid), off = -.028 * fs, txt = el.getAttribute('data-n'), col = (ic.getPropertyValue('--c') || '#14213D').trim();
+        var id = 'tw' + (++uid), off = -.028 * fs, txt = el.getAttribute('data-n'), col = (ic.getPropertyValue('--c') || '#14213D').trim(), tint = (ic.getPropertyValue('--tint') || '').trim();
         var tAttr = 'x="0" y="' + base + '" font-size="' + fs + '" font-weight="900" letter-spacing="' + cs.letterSpacing + '" style="font-family:' + cs.fontFamily.replace(/"/g, "'") + ';font-variant-numeric:tabular-nums"';
         var svg = D.createElementNS(NS, 'svg'); svg.setAttribute('class', 'course__glyph'); svg.setAttribute('aria-hidden', 'true');
         svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
         svg.innerHTML = '<defs><clipPath id="' + id + '"><text ' + tAttr + ' transform="translate(' + off + ' ' + off + ')">' + txt + '</text></clipPath></defs>' +
           '<text ' + tAttr + ' fill="' + col + '">' + txt + '</text>' +
-          '<image href="' + o.img.src.replace(/&/g, '&amp;') + '" x="' + ix + '" y="' + iy + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="none" clip-path="url(#' + id + ')"/>';
+          '<g clip-path="url(#' + id + ')"><image href="' + o.img.src.replace(/&/g, '&amp;') + '" x="' + ix + '" y="' + iy + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="none"/>' +
+          (tint ? '<rect width="' + w + '" height="' + h + '" fill="' + tint + '" style="mix-blend-mode:multiply"/>' : '') + '</g>';   // pale screenshot: warm tint inside the window only
         el.appendChild(svg); o.svg = svg;
       });
     }
@@ -380,7 +387,7 @@
     }
     function render(p) {
       if (p === last) return; last = p;
-      var g = G, x = g.B0 + (g.Xend - g.B0) * p, i, j, L, it, right, nx, d, u, k = -1, best = .3, dx, f, sg;
+      var g = G, x = g.B0 + (g.Xend - g.B0) * p, i, j, L, it, right, nx, d, u, k = -1, best = .3, dx, f, sg, near = 1e9, kn = 0;
       list.style.transform = blade.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
       for (i = 0; i < lines.length; i++) {                           // 1-D snowplough: pushed characters overlap into a heap
         L = lines[i]; right = x;
@@ -393,10 +400,12 @@
       for (i = 0; i < P.length; i++) {
         dx = (x + g.c[i] - g.W / 2) / g.W; f = 1 - smooth((Math.abs(dx) - .1) / .3); sg = dx < 0 ? -1 : 1;
         if (Math.abs(dx) < best) { best = Math.abs(dx); k = i; }
+        if (Math.abs(dx) < near) { near = Math.abs(dx); kn = i; }
         P[i].shot.style.transform = 'scale(' + (.6 + .5 * f).toFixed(3) + ') rotate(' + ((1 - f) * -3.5 * sg).toFixed(2) + 'deg)';
         P[i].text.style.transform = 'translate3d(0,' + ((1 - f) * 22).toFixed(1) + 'px,0)'; P[i].text.style.opacity = (.22 + .78 * f).toFixed(3);
         P[i].num.style.transform = 'translate3d(' + (-dx * g.W * .045).toFixed(1) + 'px,0,0)';
       }
+      if (k < 0) k = kn;                                              // before the first panel reaches the centre: the nearest one (12 章 at the start)
       if (k !== active) { active = k; btns.forEach(function (b, n) { b.setAttribute('aria-current', n === k ? 'true' : 'false'); }); }
     }
     function target() { return clamp((-sec.getBoundingClientRect().top / G.S - .03) / .94, 0, 1); }
@@ -443,7 +452,7 @@
     };
     var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(sync, 120); });
     var had = !!track; sync();
-    if (!had && track && location.hash.length > 1) { var t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }   // the pin changed the page height
+    if (!had && track) jumpHash();   // the pin changed the page height
   }
 
   /* ───────── pin 1: 光 is an aperture ─────────
@@ -534,7 +543,7 @@
       };
       var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(sync, 140); });
       sync();
-      if (aperture && location.hash.length > 1) { var t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }   // the pin changed the page height
+      if (aperture) jumpHash();   // the pin changed the page height
     });
   }
 
@@ -578,10 +587,421 @@
   }
   var toolsOff = null;
 
+  /* ───────── #life: the watercolour paints itself (pin 3 on desktop, a 3.5 s one-shot elsewhere) ─────────
+     Three layers made offline from the real picture (tools/paint_layers.py): graphite lines, colour washes a little off
+     the lines, then the real image. Each is uncovered through its own brush time map (R/G/B of life-wc-time.webp: the
+     moment a rough-edged stroke reaches each pixel), so render(p) is a pure function of progress. ONE canvas lies over
+     the picture inside its figure (no text there); once the real image is fully painted the canvas is hidden, so the
+     end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh; otherwise IntersectionObserver
+     plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
+  var life = null, V = '202612061900';
+  function Paint(sec, pinned) {
+    var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
+    var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
+    var MW = 640, MH = 360, T = null, md = null, Lr = {}, alive = true, last = -1, raf = 0, G = null, pin = null, run = null, btn = null, io = null, playing = false, waiting = false;
+    var PH = [[0, .36], [.25, .68], [.55, .97]], PAPER = '#FBF8F1', lut = new Uint8Array(256);
+    cv.className = 'life__cv'; cv.setAttribute('aria-hidden', 'true'); cv.style.visibility = 'hidden'; fig.appendChild(cv);
+    mk.width = MW; mk.height = MH; img.loading = 'eager';
+
+    function size() {
+      var w = fig.clientWidth, h = fig.clientHeight, d = Math.min(window.devicePixelRatio || 1, FINE ? 2 : 1.5), cw = Math.min(1600, Math.round(w * d));
+      cv.width = sc.width = cw; cv.height = sc.height = Math.max(1, Math.round(cw * h / w)); last = -1;
+    }
+    function layer(k, u, src, op) {
+      if (u <= 0) return;
+      var w = cv.width, h = cv.height, i;
+      ctx.globalCompositeOperation = op;
+      if (u >= 1) { ctx.drawImage(src, 0, 0, w, h); return; }
+      for (i = 0; i < 256; i++) lut[i] = clamp((u - i / 255) / .035, 0, 1) * 255;
+      var a = md.data, t = T[k], n = t.length;
+      for (i = 0; i < n; i++) a[i * 4 + 3] = lut[t[i]];
+      mx.putImageData(md, 0, 0);
+      sx.globalCompositeOperation = 'copy'; sx.drawImage(mk, 0, 0, w, h);
+      sx.globalCompositeOperation = 'source-in'; sx.drawImage(src, 0, 0, w, h);
+      ctx.drawImage(sc, 0, 0);
+    }
+    function render(p) {
+      if (!T || p === last) return; last = p;
+      var u = PH.map(function (r) { return clamp((p - r[0]) / (r[1] - r[0]), 0, 1); });
+      if (u[2] >= 1) { cv.style.visibility = 'hidden'; return; }      // finished: the real <img> underneath, untouched
+      cv.style.visibility = '';
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = PAPER; ctx.fillRect(0, 0, cv.width, cv.height);
+      layer(0, u[0], Lr.pen, 'source-over'); layer(1, u[1], Lr.wash, 'multiply'); layer(2, u[2], Lr.photo, 'source-over');
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    /* pin: .life → sticky stage; a spacer after it gives 150vh of travel. Progress starts when the stage top is at
+       45 % of the viewport and ends when the spacer is used up. Pure function of the spacer's live position. */
+    function measure() {
+      size(); if (!pinned) return;
+      var VH = window.innerHeight; pin.style.top = '0px';
+      var pr = pin.getBoundingClientRect(), t0 = 1e9, b0 = -1e9;
+      $$('figure', box).forEach(function (f) { var r = f.getBoundingClientRect(); t0 = Math.min(t0, r.top - pr.top); b0 = Math.max(b0, r.bottom - pr.top); });
+      var H = b0 - t0, st = Math.max(76, (VH - H) / 2) - t0;
+      if (st + t0 + H > VH - 14) st = VH - 14 - H - t0;
+      var S = Math.round(VH * 1.5); run.style.height = S + 'px'; pin.style.top = Math.round(st) + 'px';
+      G = { VH: VH, st: st, S: S, H: pin.offsetHeight, lead: VH * .45 - st }; last = -1;
+    }
+    function target() { var top = run.getBoundingClientRect().top - G.H; return clamp((G.VH * .45 - top) / (G.lead + G.S), 0, 1); }
+    function tick() { raf = 0; if (alive) render(target()); }
+    function kick() { if (alive && !raf) raf = requestAnimationFrame(tick); }
+    function endY() { return run.getBoundingClientRect().top + window.pageYOffset + G.S - G.H - G.st + 2; }
+    function onAnchor(e) {
+      var a = e.target.closest ? e.target.closest('a[href="#life"]') : null; if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
+      e.preventDefault(); try { history.pushState(null, '', '#life'); } catch (er) {}
+      window.scrollTo({ top: Math.round(endY()), behavior: 'auto' });                 // nav jumps land on the finished picture
+    }
+
+    /* one-shot: plays once when the picture is ≥ 40 % in view; leaving the view or hiding the tab finishes it at once */
+    function play() {
+      if (playing || !T) { waiting = !T; return; } playing = true; waiting = false; if (btn) btn.hidden = true;
+      var t0 = performance.now();
+      var f = function (now) {
+        raf = 0; if (!alive) return;
+        var u = clamp((now - t0) / 3500, 0, 1); if (D.hidden || !inView) u = 1;
+        render(u); if (u < 1) raf = requestAnimationFrame(f); else { playing = false; if (btn) btn.hidden = false; }
+      };
+      raf = requestAnimationFrame(f);
+    }
+    var inView = true;
+
+    function load(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
+    function onResize() { if (!alive) return; var was = last; measure(); if (pinned) render(target()); else if (!playing) render(was < 0 ? 1 : was); }
+
+    if (pinned) {
+      pin = D.createElement('div'); pin.className = 'life__pin'; run = D.createElement('div'); run.className = 'life__run'; run.setAttribute('aria-hidden', 'true');
+      box.parentNode.insertBefore(pin, box); pin.appendChild(box); pin.parentNode.insertBefore(run, pin.nextSibling); sec.classList.add('is-wc');
+      window.addEventListener('scroll', kick, { passive: true }); D.addEventListener('click', onAnchor);
+    } else {
+      btn = D.createElement('button'); btn.type = 'button'; btn.className = 'life__replay'; btn.hidden = true;
+      btn.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4"/><path d="M5.6 2.6l.6 3.6 3.6-.6"/></svg>再畫一次';
+      btn.addEventListener('click', function () { last = -1; render(0); play(); }); box.appendChild(btn);
+    }
+    measure();
+    var below = fig.getBoundingClientRect().top > window.innerHeight * .8;     // already on screen at boot → leave it finished
+    Promise.all([load('img/life-wc-pencil.webp?v=' + V), load('img/life-wc-wash.webp?v=' + V), load('img/life-wc-time.webp?v=' + V), load(img.currentSrc || img.src)]).then(function (r) {
+      if (!alive) return;
+      var c = D.createElement('canvas'), x = c.getContext('2d'); c.width = MW; c.height = MH; x.drawImage(r[2], 0, 0, MW, MH);
+      var d = x.getImageData(0, 0, MW, MH).data, n = MW * MH, i; T = [new Uint8Array(n), new Uint8Array(n), new Uint8Array(n)];
+      for (i = 0; i < n; i++) { T[0][i] = d[i * 4]; T[1][i] = d[i * 4 + 1]; T[2][i] = d[i * 4 + 2]; }
+      md = mx.createImageData(MW, MH); Lr = { pen: r[0], wash: r[1], photo: r[3] };
+      if (pinned) { render(target()); jumpHash(); return; }
+      below = below && fig.getBoundingClientRect().top > window.innerHeight * .8;
+      if (!below) { render(1); btn.hidden = false; return; }
+      render(0);
+      io = new IntersectionObserver(function (en) { inView = en[0].intersectionRatio > .05; if (en[0].intersectionRatio >= .4 && !playing && btn.hidden && last === 0) play(); }, { threshold: [0, .1, .4] });
+      io.observe(fig);
+      if (waiting) play();
+    }).catch(function (e) { if (window.console) console.warn('life layers', e); cv.style.visibility = 'hidden'; });
+    var rz = 0, onRz = function () { clearTimeout(rz); rz = setTimeout(onResize, 150); };
+    window.addEventListener('resize', onRz);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(onResize);
+
+    return {
+      pinned: pinned, relayout: onResize, render: render, endY: function () { return G ? endY() : null; },
+      yAt: function (p) { var top = G.VH * .45 - p * (G.lead + G.S); return run.getBoundingClientRect().top + window.pageYOffset - top - G.H; },
+      destroy: function () {
+        alive = false; if (raf) cancelAnimationFrame(raf); if (io) io.disconnect();
+        window.removeEventListener('scroll', kick); window.removeEventListener('resize', onRz); D.removeEventListener('click', onAnchor);
+        cv.remove(); if (btn) btn.remove();
+        if (pin) { pin.parentNode.insertBefore(box, pin); pin.remove(); run.remove(); sec.classList.remove('is-wc'); }
+      }
+    };
+  }
+  function initLife() {
+    var sec = $('#life'); if (!sec || !$('.life__main img', sec) || !MOTION || !window.HTMLCanvasElement) return;
+    var sync = function () {
+      try {
+        var want = trackOK();
+        if (life && life.pinned === want) return;
+        if (life) { life.destroy(); life = null; }
+        if (window.__motion) life = Paint(sec, want);
+      } catch (e) { if (window.console) console.warn(e); if (life) { try { life.destroy(); } catch (e2) {} life = null; } }
+    };
+    var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(sync, 160); });
+    sync(); window.__life = function () { return life; };   // debug hook for tools/life.js
+  }
+
+  /* ───────── #contact (a): 髒兮兮 is grubby and can be rubbed clean to gold ─────────
+     The DOM word is always the clean gold (static, every still mode). With motion on, a small canvas clipped to the three
+     glyphs (rasterised after the font is in, glyph by glyph at their real positions) lies on it as grime; pointer / touch
+     drag rubs it away (destination-out). touch-action:pan-y, so a vertical swipe still scrolls. At ~60 % clean it
+     finishes itself and the gold gleams once, then the canvas is removed. The 擦擦看 pill (a button: tap / keyboard) does
+     the same in one go and disappears after the first rub. */
+  var rubs = [];
+  function Rub(word) {
+    var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), hint = D.createElement('button');
+    var alive = true, dpr = 1, G = null, down = false, lx = 0, ly = 0, moves = 0, total = 0, done = false, raf = 0, rubbed = false;
+    var FONT = '"Chiron GoRound TC","PingFang TC","Noto Sans TC",sans-serif', rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })(27182);
+    cv.className = 'grubby__cv'; cv.setAttribute('aria-hidden', 'true');
+    hint.type = 'button'; hint.className = 'grubby__hint'; hint.textContent = '擦擦看'; hint.setAttribute('aria-label', '把「髒兮兮」擦乾淨');
+    word.appendChild(cv); word.parentNode.insertBefore(hint, word.nextSibling); word.classList.add('is-dirty');
+
+    function glyphs(fs) {        // each character's box relative to the word, read from the real layout
+      var out = [], tn = word.firstChild, wr = word.getBoundingClientRect(), i, r = D.createRange();
+      var probe = D.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; word.insertBefore(probe, cv);
+      var base = probe.getBoundingClientRect().top - wr.top; probe.remove();
+      for (i = 0; i < tn.length; i++) { r.setStart(tn, i); r.setEnd(tn, i + 1); var b = r.getBoundingClientRect(); out.push({ c: tn.data[i], x: b.left - wr.left, w: b.width }); }
+      return { base: base, ch: out };
+    }
+    function paintGrime() {
+      var cs = getComputedStyle(word), fs = parseFloat(cs.fontSize), w = word.offsetWidth, h = word.offsetHeight, pad = Math.round(fs * .12);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var g = glyphs(fs); G = { pad: pad, w: w + pad * 2, h: h + pad * 2, fs: fs, g: g };
+      cv.style.left = cv.style.top = -pad + 'px'; cv.style.width = G.w + 'px'; cv.style.height = G.h + 'px';
+      cv.width = Math.round(G.w * dpr); cv.height = Math.round(G.h * dpr);
+      shape('#7C6A4C');
+      ctx.globalCompositeOperation = 'source-atop';                 // smudges, only on the glyphs
+      var cols = ['#5F4E35', '#8E7958', '#A99063', '#4F4230', '#9B865F'], i;
+      for (i = 0; i < 70; i++) { ctx.globalAlpha = .25 + rnd() * .45; ctx.fillStyle = cols[(rnd() * cols.length) | 0]; ctx.beginPath(); ctx.ellipse(rnd() * G.w, rnd() * G.h, fs * (.03 + rnd() * .16), fs * (.02 + rnd() * .09), rnd() * 3, 0, 7); ctx.fill(); }
+      ctx.lineCap = 'round';
+      for (i = 0; i < 9; i++) { ctx.globalAlpha = .22 + rnd() * .2; ctx.strokeStyle = cols[(rnd() * cols.length) | 0]; ctx.lineWidth = fs * (.05 + rnd() * .07); ctx.beginPath(); var x = rnd() * G.w, y = rnd() * G.h; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + fs * .4, y - fs * .2 * rnd(), x + fs * (.5 + rnd()), y + fs * (rnd() - .5) * .4); ctx.stroke(); }
+      for (i = 0; i < 260; i++) { ctx.globalAlpha = .35 + rnd() * .5; ctx.fillStyle = rnd() < .7 ? '#3E3324' : '#C9B488'; var s = fs * (.006 + rnd() * .018); ctx.fillRect(rnd() * G.w, rnd() * G.h, s, s); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      total = count();
+    }
+    function shape(col) {        // the three glyphs, a hair fatter than the gold so no gold peeks round the edge
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h);
+      ctx.font = '900 ' + G.fs + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = ctx.strokeStyle = col; ctx.lineWidth = G.fs * .035; ctx.lineJoin = 'round';
+      G.g.ch.forEach(function (c) { ctx.fillText(c.c, G.pad + c.x, G.pad + G.g.base); ctx.strokeText(c.c, G.pad + c.x, G.pad + G.g.base); });
+    }
+    function count() { var d = ctx.getImageData(0, 0, cv.width, cv.height).data, n = 0, i; for (i = 3; i < d.length; i += 16) if (d[i] > 60) n++; return n; }
+    function scrub(x0, y0, x1, y1, k) {
+      var r = Math.max(G.fs * .13, 11);
+      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalAlpha = .9 * k; ctx.lineWidth = r * 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      for (var j = 0; j < 3; j++) { var o = (rnd() - .5) * r * 2.4; ctx.globalAlpha = .5 * k; ctx.lineWidth = r * (.3 + rnd() * .5); ctx.beginPath(); ctx.moveTo(x0, y0 + o); ctx.lineTo(x1, y1 + o); ctx.stroke(); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    function at(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * G.w / r.width, y: (e.clientY - r.top) * G.h / r.height }; }
+    function onDown(e) { if (done) return; down = true; var p = at(e); lx = p.x; ly = p.y; if (e.pointerType === 'mouse') { try { cv.setPointerCapture(e.pointerId); } catch (er) {} } }
+    function onMove(e) {
+      if (done || !down) return;
+      var p = at(e); scrub(lx, ly, p.x, p.y, 1); lx = p.x; ly = p.y;
+      if (!rubbed) { rubbed = true; hint.classList.add('is-gone'); setTimeout(function () { hint.hidden = true; }, 320); }
+      if (++moves % 6 === 0 && total && 1 - count() / total >= .6) finish();
+    }
+    function onUp() { down = false; }
+    function finish() {          // it finishes itself: a few quick strokes take the rest, then one gleam of gold
+      if (done) return; done = true; down = false; hint.hidden = true;
+      var t0 = performance.now(), path = [], i, n = 7;
+      for (i = 0; i <= n * 6; i++) { var u = i / (n * 6); path.push({ x: G.pad + u * (G.w - G.pad * 2), y: G.h * (.5 + .42 * Math.sin(u * Math.PI * n)) }); }
+      var k = 1;
+      var f = function (now) {
+        raf = 0; if (!alive) return;
+        var u = clamp((now - t0) / 380, 0, 1), m = Math.round(u * (path.length - 1));
+        for (; k <= m; k++) scrub(path[k - 1].x, path[k - 1].y, path[k].x, path[k].y, 1);
+        if (u < 1 && !D.hidden) { raf = requestAnimationFrame(f); return; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h); word.classList.remove('is-dirty'); gleam();
+      };
+      raf = requestAnimationFrame(f);
+    }
+    function gleam() {           // one bright band across the gold glyphs, drawn on the same canvas, then the canvas goes
+      var t0 = performance.now();
+      var f = function (now) {
+        raf = 0; if (!alive) return;
+        var u = clamp((now - t0) / 720, 0, 1), x = -G.w * .4 + u * G.w * 1.8;
+        shape('#000'); ctx.globalCompositeOperation = 'source-in';
+        var gr = ctx.createLinearGradient(x - G.fs * .5, 0, x + G.fs * .5, G.h * .4);
+        gr.addColorStop(0, 'rgba(255,250,225,0)'); gr.addColorStop(.5, 'rgba(255,252,236,.95)'); gr.addColorStop(1, 'rgba(255,250,225,0)');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, G.w, G.h); ctx.globalCompositeOperation = 'source-over';
+        if (u < 1 && !D.hidden) raf = requestAnimationFrame(f); else end();
+      };
+      raf = requestAnimationFrame(f);
+    }
+    function end() { alive = false; cv.remove(); hint.remove(); word.classList.remove('is-dirty'); }
+    cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', onUp); cv.addEventListener('lostpointercapture', onUp);
+    if (FINE) cv.addEventListener('pointerleave', onUp);
+    hint.addEventListener('click', function () { rubbed = true; finish(); });
+    function place() { hint.style.left = Math.round(word.offsetLeft + word.offsetWidth - hint.offsetWidth * .9) + 'px'; hint.style.top = Math.round(word.offsetTop - hint.offsetHeight - 2) + 'px'; }
+    paintGrime(); place();
+    var rz = 0, onRz = function () { clearTimeout(rz); rz = setTimeout(function () { if (alive && !done) { var keep = total ? count() / total : 1; paintGrime(); place(); if (keep < .98) { word.classList.remove('is-dirty'); end(); } } }, 160); };
+    window.addEventListener('resize', onRz);
+    return { destroy: function () { if (raf) cancelAnimationFrame(raf); window.removeEventListener('resize', onRz); end(); } };
+  }
+  function initRub() {
+    var words = $$('.grubby'); if (!words.length || !MOTION || !window.HTMLCanvasElement) return;
+    var fontsIn = D.fonts && D.fonts.load ? D.fonts.load('900 100px "Chiron GoRound TC"', '髒兮') : Promise.resolve();
+    Promise.race([fontsIn, new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}).then(function () {
+      if (!window.__motion) return;
+      words.forEach(function (w) { try { rubs.push(Rub(w)); } catch (e) { if (window.console) console.warn(e); w.classList.remove('is-dirty'); } });
+    });
+  }
+
+  /* ───────── #contact (b): 原來都在這張照片裡 — the four label lines draw from the photo to their words, one after another
+     (yellow, navy, red, blue), once, when the photo is half in view. Only if it was below the fold at boot. */
+  var sourceOff = null;
+  function initSource() {
+    var s = $('.source'); if (!s || !MOTION || !('IntersectionObserver' in window)) return;
+    if (s.getBoundingClientRect().top < window.innerHeight * .9) return;
+    var ph = $('.source__photo', s); s.classList.add('is-wait');
+    var io = new IntersectionObserver(function (en) { if (en[0].intersectionRatio >= .5) { io.disconnect(); s.classList.add('is-go'); setTimeout(function () { s.classList.remove('is-wait', 'is-go'); }, 4 * 420 + 900); } }, { threshold: [0, .5] });
+    io.observe(ph);
+    sourceOff = function () { io.disconnect(); s.classList.remove('is-wait', 'is-go'); };
+  }
+
+  /* ───────── #career: the glazes pour in left → right along the time line and stop at their true years ─────────
+     One front sweeps 2007 → 2027 in 1.9 s (linear, so every bar is a slice of the same pour): each bar's clip opens from
+     its start year when the front gets there and stops at its end year; its words are uncovered as the front reaches
+     them. WAAPI with fill:backwards, so the resting state is plain CSS. Only if the road was below the fold at boot. */
+  var careerOff = null;
+  function initCareer() {
+    var road = $('.road'); if (!road || !MOTION || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    if (road.getBoundingClientRect().top < window.innerHeight * .85) return;
+    var cs = getComputedStyle(road), y0 = parseFloat(road.style.getPropertyValue('--y0')) || 2007, y1 = parseFloat(road.style.getPropertyValue('--y1')) || 2027, T = 1900, anims = [];
+    road.classList.add('is-dry');
+    function pour() {
+      $$('.glaze', road).forEach(function (g, i) {
+        var s = parseFloat(g.style.getPropertyValue('--s')), e = parseFloat(g.style.getPropertyValue('--e')), bar = $('.glaze__bar', g), lab = $('.glaze__label', g);
+        var d0 = (s - y0) / (y1 - y0) * T, dur = Math.max(120, (e - s) / (y1 - y0) * T), r = getComputedStyle(bar).borderTopLeftRadius;
+        anims.push(bar.animate([{ clipPath: 'inset(-4px 100% -4px 0 round ' + r + ')' }, { clipPath: 'inset(-4px 0 -4px 0 round ' + r + ')' }], { duration: dur, delay: d0, easing: 'linear', fill: 'backwards' }));
+        anims.push(lab.animate([{ clipPath: 'inset(-4px 100% -4px 0)', transform: 'translateX(-14px)' }, { clipPath: 'inset(-4px 0 -4px 0)', transform: 'none' }], { duration: 420, delay: getComputedStyle(lab).position === 'absolute' ? d0 + 140 : 300 + i * 150, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' }));   // phone: the words are a list → top to bottom
+      });
+      road.classList.remove('is-dry');
+    }
+    var io = new IntersectionObserver(function (en) { if (en[0].intersectionRatio >= .3) { io.disconnect(); pour(); } }, { threshold: [0, .3] });
+    io.observe(road);
+    careerOff = function () { io.disconnect(); anims.forEach(function (a) { a.cancel(); }); road.classList.remove('is-dry'); };
+  }
+
+  /* ───────── #talks: a small blade tips up and its yellow becomes a spotlight wedge that lands on the two stage photos,
+     then folds back into the blade, which lies down and slides off (the resting state has no wedge). Later, when the
+     venue list scrolls in, the six names swell one after another (wght 500 → 900 with a small lift, 560 ms each). The
+     light and the venue list never meet: the list is a screen below the photos and nothing points from one to the other. */
+  var talksOff = null;
+  function initTalks() {
+    var pics = $('.stagepics'), ven = $('.venues'); if (!pics || !ven || !MOTION || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    var vh = window.innerHeight, ios = [], spotBusy = false, venWait = false, spot = null;
+    function wedge(a, b, c) { return 'polygon(' + a + ',' + b + ',' + c + ')'; }
+    function light() {
+      spotBusy = true;
+      spot = D.createElement('div'); spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true');
+      spot.innerHTML = '<i class="spot__beam"></i><i class="spot__glow"></i><i class="spot__blade"></i>'; pics.appendChild(spot);
+      var beam = spot.children[0], glow = spot.children[1], blade = spot.children[2];
+      var A = '89% -7%', P = [wedge(A, A, A), wedge(A, '30% 60%', '52% 74%'), wedge(A, '-6% 104%', '104% 112%'), wedge(A, '-6% 104%', '104% 112%'), wedge(A, A, A)];
+      var o = { duration: 2300, easing: 'linear', fill: 'both' }, off = [0, .16, .34, .74, .92];
+      blade.animate([{ transform: 'translate(46px,0) rotate(0deg)' }, { transform: 'translate(0,0) rotate(0deg)', offset: .07 }, { transform: 'rotate(-58deg)', offset: .15, easing: 'cubic-bezier(.3,1.5,.5,1)' },
+        { transform: 'rotate(-52deg)', offset: .2 }, { transform: 'rotate(-52deg)', offset: .9 }, { transform: 'rotate(0deg)', offset: .95 }, { transform: 'translate(60px,0) rotate(0deg)' }], o);
+      [beam, glow].forEach(function (el) { el.animate(P.map(function (c, i) { return { clipPath: c, offset: off[i], easing: i === 1 ? 'cubic-bezier(.3,0,.3,1)' : 'cubic-bezier(.5,0,.2,1)' }; }).concat([{ clipPath: P[4] }]), o); });
+      setTimeout(function () { if (spot) spot.parentNode.removeChild(spot); spot = null; spotBusy = false; if (venWait) swell(); }, 2350);
+    }
+    function swell() {
+      venWait = false; if (spotBusy) { venWait = true; return; }
+      $$('li', ven).forEach(function (li, i) {
+        li.animate([{ fontVariationSettings: '"wght" 500', transform: 'none' }, { fontVariationSettings: '"wght" 900', transform: 'translateY(-.06em) scale(1.05)', offset: .55 }, { fontVariationSettings: '"wght" 900', transform: 'none' }],
+          { duration: 560, delay: 120 + i * 260, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' });
+      });
+      ven.classList.remove('is-quiet');
+    }
+    function once(el, ratio, fn) {
+      if (el.getBoundingClientRect().top < vh * .85) return false;
+      var io = new IntersectionObserver(function (en) { if (en[0].intersectionRatio >= ratio) { io.disconnect(); fn(); } }, { threshold: [0, ratio] });
+      io.observe(el); ios.push(io); return true;
+    }
+    once(pics, .4, light);
+    if (once(ven, .5, swell)) ven.classList.add('is-quiet');
+    talksOff = function () { ios.forEach(function (io) { io.disconnect(); }); if (spot && spot.parentNode) spot.parentNode.removeChild(spot); spot = null; ven.classList.remove('is-quiet'); $$('li', ven).forEach(function (li) { li.getAnimations().forEach(function (a) { a.cancel(); }); }); };
+  }
+
+  /* ───────── #lab: the lab follows its lead ─────────
+     The 5 + 6 tokens are counted from the sentence (data-crew) and rebuilt if the markup disagrees. On scroll-in they
+     roll out from behind their numeral into line (every pointer type). Fine pointers: while the pointer moves inside the
+     section the eleven trail behind it loosely, one after another, under the text; when it leaves or rests ≈ 1.2 s they
+     go home and stand in line as 5 博士生 / 6 碩士生. The loop stops when they are home, off-screen or the tab is hidden.
+     The six news items keep their grid and are uncovered one after another. */
+  var labOff = null;
+  function initLab() {
+    var sec = $('#lab'), crew = sec && $('.crew', sec); if (!crew) return;
+    [['phd', '.crew__group--phd'], ['ms', '.crew__group--ms']].forEach(function (k) {       // counts come from the sentence
+      var src = $('[data-crew="' + k[0] + '"]', sec), g = $(k[1], crew), dots = g && $('.crew__dots', g), n = src ? parseInt(src.textContent, 10) : NaN;
+      if (!dots || !(n > 0 && n < 60)) return;
+      if (dots.children.length !== n) { dots.textContent = ''; for (var i = 0; i < n; i++) dots.appendChild(D.createElement('i')); }
+      $('.crew__n', g).textContent = n;
+    });
+    if (!MOTION || !Element.prototype.animate) return;
+    var toks = $$('.crew__dots i', crew), news = $$('.news__item', sec), vh = window.innerHeight, ios = [], anims = [], rolling = 0;
+    var T = toks.map(function () { return { x: 0, y: 0, hx: 0, hy: 0 }; }), ptr = { x: 0, y: 0, on: false, t: 0 }, raf = 0, visible = true, measured = false, size = 40;
+
+    function once(el, ratio, fn) {
+      if (el.getBoundingClientRect().top < vh * .85) return false;
+      var io = new IntersectionObserver(function (en) { if (en[0].intersectionRatio >= ratio) { io.disconnect(); fn(); } }, { threshold: [0, ratio] });
+      io.observe(el); ios.push(io); return true;
+    }
+    function roll() {                       // out from behind the numeral, one after another, rolling (side = token size)
+      var groups = $$('.crew__dots', crew), k = 0;
+      groups.forEach(function (g) {
+        $$('i', g).forEach(function (t, i) {
+          var w = t.offsetWidth || 30, dx = t.offsetLeft + w * 1.2, turns = dx / (w * 4 / 4) * 90;
+          anims.push(t.animate([{ transform: 'translateX(' + (-dx) + 'px) rotate(' + (-turns) + 'deg)' }, { transform: 'none' }], { duration: 620 + i * 40, delay: 80 + k * 70, easing: 'cubic-bezier(.25,.8,.3,1.08)', fill: 'backwards' }));
+          k++;
+        });
+        anims.push(g.animate([{ clipPath: 'inset(-40% -400% -40% 0)' }, { clipPath: 'inset(-40% -400% -40% 0)' }], { duration: 620 + 12 * 40 + 80 + k * 70 }));
+      });
+      rolling = performance.now() + 1500; crew.classList.remove('is-out');
+    }
+    function uncover() {
+      news.forEach(function (n, i) {
+        anims.push(n.animate([{ clipPath: 'inset(-12px 100% -12px 0)', transform: 'translateX(-18px)' }, { clipPath: 'inset(-12px 0 -12px 0)', transform: 'none' }], { duration: 520, delay: 60 + i * 140, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' }));
+      });
+      sec.classList.remove('is-covered');
+    }
+    if (once(crew, .5, roll)) crew.classList.add('is-out');
+    if (once($('.news', sec), .2, uncover)) sec.classList.add('is-covered');
+
+    if (!FINE) { labOff = function () { ios.forEach(function (io) { io.disconnect(); }); anims.forEach(function (a) { a.cancel(); }); crew.classList.remove('is-out'); sec.classList.remove('is-covered'); }; return; }
+
+    function measure() {                    // home centres in document coordinates (transforms off)
+      toks.forEach(function (t, i) { var tr = t.style.transform; t.style.transform = ''; var r = t.getBoundingClientRect(); T[i].hx = r.left + r.width / 2 + window.pageXOffset; T[i].hy = r.top + r.height / 2 + window.pageYOffset; t.style.transform = tr; size = r.width; });
+      measured = true;
+    }
+    function frame(now) {
+      raf = 0; if (!visible || D.hidden) { home(true); return; }
+      var lead = ptr.on && now - ptr.t < 1200, live = 0, gap = size * 1.08, i, p, tx, ty, dx, dy, d, k;
+      if (lead) ptr.home = 0; else if (!ptr.home) ptr.home = now;
+      for (i = 0; i < T.length; i++) {
+        p = T[i];
+        if (lead) {
+          if (i === 0) { tx = ptr.x + size * .7; ty = ptr.y + size * .9; k = .2; }
+          else { var q = T[i - 1], ax = q.hx + q.x, ay = q.hy + q.y, bx = p.hx + p.x, by = p.hy + p.y; dx = bx - ax; dy = by - ay; d = Math.sqrt(dx * dx + dy * dy) || 1; tx = ax + dx / d * gap; ty = ay + dy / d * gap; k = .26; }
+          dx = tx - p.hx - p.x; dy = ty - p.hy - p.y; p.x += dx * k; p.y += dy * k;
+        } else {
+          var hold = Math.max(0, 1 - (now - ptr.home - i * 45) / 1);          // line up one after another
+          k = hold > 0 ? 0 : .14; p.x -= p.x * k; p.y -= p.y * k; dx = p.x; dy = p.y;
+          if (Math.abs(p.x) < .4 && Math.abs(p.y) < .4 && hold <= 0) { p.x = p.y = 0; }
+        }
+        if (Math.abs(dx) + Math.abs(dy) > .5 || p.x || p.y) live++;
+        toks[i].style.transform = p.x || p.y ? 'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0)' : '';
+      }
+      if (live || lead) raf = requestAnimationFrame(frame);
+    }
+    function home(snap) { ptr.on = false; if (snap) { T.forEach(function (p, i) { p.x = p.y = 0; toks[i].style.transform = ''; }); } }
+    function kick() { if (!raf && visible && !D.hidden) raf = requestAnimationFrame(frame); }
+    function onMove(e) {
+      if (e.pointerType !== 'mouse' || performance.now() < rolling) return;
+      if (!measured) measure();
+      ptr.x = e.clientX + window.pageXOffset; ptr.y = e.clientY + window.pageYOffset; ptr.on = true; ptr.t = performance.now(); kick();
+    }
+    function onLeave() { ptr.on = false; kick(); }
+    function onScroll() { if (ptr.on) { ptr.t = performance.now() - 1300; kick(); } }    // scrolling away = rest: they go home
+    var vio = new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; home(true); } }, { threshold: 0 });
+    vio.observe(sec); ios.push(vio);
+    ptr.home = 0;
+    sec.addEventListener('pointermove', onMove, { passive: true }); sec.addEventListener('pointerleave', onLeave, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    var rz = 0, onRz = function () { clearTimeout(rz); rz = setTimeout(function () { measured = false; home(true); }, 150); };
+    window.addEventListener('resize', onRz);
+    labOff = function () {
+      ios.forEach(function (io) { io.disconnect(); }); anims.forEach(function (a) { a.cancel(); }); if (raf) cancelAnimationFrame(raf); raf = 0; home(true);
+      sec.removeEventListener('pointermove', onMove); sec.removeEventListener('pointerleave', onLeave); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onRz);
+      crew.classList.remove('is-out'); sec.classList.remove('is-covered');
+    };
+  }
+
   /* ───────── boot ───────── */
   function ready() { window.__ready = true; C.add('ready'); }
   function boot() {
-    initPill(); initCopy(); initPageChange(); initTrack(); initFields(); initTools();
+    initPill(); initCopy(); initPageChange(); initTrack(); initFields(); initTools(); initLife(); initSource(); initRub(); initCareer(); initTalks(); initLab();
     var stage = $('.hero__stage');
     if (!stage || !MOTION) { C.remove('intro'); ready(); return; }
     // fonts before pixels: the chips are rasterised with the real face (1.5 s timeout → system face, rebuilt later)

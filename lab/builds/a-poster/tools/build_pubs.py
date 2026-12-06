@@ -3,7 +3,7 @@
 import re, html, collections
 SRC = '/home/user/lab/source/publications.html'
 OUT = '/home/user/lab/builds/a-poster/site/publications.html'
-V = '202612060600'
+V = '202612062000'
 s = open(SRC, encoding='utf8').read()
 groups = collections.OrderedDict()
 for m in re.finditer(r'<h2 class="year-head[^"]*">(\d{4})</h2>\s*<ul[^>]*>(.*?)</ul>', s, re.S):
@@ -70,7 +70,7 @@ try{pt=sessionStorage.getItem('lyk-pt')||'';sessionStorage.removeItem('lyk-pt')}
 var still=/[?&]still=1(&|$)/.test(q)||pref==='off'||(rm&&pref!=='on');
 c.add('js');c.add(still?'still':'anim');if(pt&&!still)c.add('pt-in');if(pt==='27'&&!still)c.add('pt-27');
 window.__motion=!still;window.__ready=false;
-window.__failsafe=function(){c.remove('pt-in','pt-27');if(c.contains('anim')){c.remove('anim');c.add('still','failsafe')}};
+window.__failsafe=function(){c.remove('pt-in','pt-27');if(c.contains('anim')){c.remove('anim');c.add('still','failsafe');window.__motion=false}};
 setTimeout(function(){if(!window.__ready)window.__failsafe()},2500);
 })();
 </script>

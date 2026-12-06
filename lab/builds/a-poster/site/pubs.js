@@ -7,7 +7,7 @@
   var form = $('.finder'), input = $('#q'), clearBtn = $('.finder__clear'), countEl = $('[data-count]'), status = $('.finder__count'),
     empty = $('.finder__empty'), aside = $('.finder__aside'), asideN = $('.finder__aside-n'), yearsNav = $('.years'), allBtn = $('.year--all');
   var groups = $$('.yr', list).map(function (sec) {
-    return { el: sec, year: sec.dataset.year, pubs: $$('.pub', sec).map(function (li) { return { el: li, text: li.textContent.toLowerCase().replace(/\s+/g, ' '), on: true, timer: 0 }; }) };
+    return { el: sec, year: sec.dataset.year, pubs: $$('.pub', sec).map(function (li) { var t = $('.pub__title', li); return { el: li, text: li.textContent.toLowerCase().replace(/\s+/g, ' '), on: true, timer: 0, title: t, raw: t ? t.textContent : '', marked: '' }; }) };
   });
   var total = groups.reduce(function (n, g) { return n + g.pubs.length; }, 0);
   var motion = function () { return !!window.__motion; };
@@ -34,13 +34,29 @@
     if (on) { p.el.hidden = false; p.el.classList.add('is-out'); p.el.getBoundingClientRect(); p.el.classList.remove('is-out'); }
     else { p.el.classList.add('is-out'); p.timer = setTimeout(function () { p.el.hidden = true; }, 300); }   // pushed aside, never covered
   }
+  // the query inside a matching title sits on the yellow pill; built from text nodes, never parsed as HTML
+  function mark(p, words) {
+    if (!p.title) return;
+    var key = words.join('\u0001'); if (key === p.marked) return; p.marked = key;
+    var low = p.raw.toLowerCase(), hits = [], i, from, at;
+    words.forEach(function (w) { from = 0; while ((at = low.indexOf(w, from)) > -1) { hits.push([at, at + w.length]); from = at + w.length; } });
+    hits.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = []; hits.forEach(function (h) { var l = merged[merged.length - 1]; if (l && h[0] <= l[1]) l[1] = Math.max(l[1], h[1]); else merged.push(h.slice()); });
+    p.title.textContent = '';
+    var pos = 0;
+    merged.forEach(function (h) {
+      if (h[0] > pos) p.title.appendChild(D.createTextNode(p.raw.slice(pos, h[0])));
+      var m = D.createElement('mark'); m.textContent = p.raw.slice(h[0], h[1]); p.title.appendChild(m); pos = h[1];
+    });
+    if (pos < p.raw.length || !merged.length) p.title.appendChild(D.createTextNode(p.raw.slice(pos)));
+  }
   function apply() {
     var words = state.q.toLowerCase().split(/\s+/).filter(Boolean), n = 0, animate = motion() && !first;
     groups.forEach(function (g) {
       var hits = 0, yb = yearBtns.filter(function (b) { return b.year === g.year; })[0];
       g.pubs.forEach(function (p, i) {
         var ok = (!state.y || state.y === g.year) && words.every(function (w) { return p.text.indexOf(w) > -1; });
-        setOn(p, ok, animate); if (ok) hits++; if (yb && yb.cells[i]) yb.cells[i].classList.toggle('is-out', !ok);
+        setOn(p, ok, animate); if (ok) hits++; mark(p, ok ? words : []); if (yb && yb.cells[i]) yb.cells[i].classList.toggle('is-out', !ok);
       });
       n += hits; clearTimeout(g.timer);
       if (hits || !animate) g.el.hidden = !hits; else g.timer = setTimeout(function () { g.el.hidden = true; }, 300);

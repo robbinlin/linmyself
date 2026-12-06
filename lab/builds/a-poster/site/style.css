@@ -35,7 +35,7 @@ button{font:inherit;color:inherit}
 .seal{display:inline-grid;place-items:center;flex:none;width:2.5em;height:1.55em;border-radius:.5em;background:var(--verm);color:var(--cream);font-weight:900;font-size:.74em;letter-spacing:.04em;line-height:1;transform:rotate(-6deg)}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;gap:.55em;padding:.72em 1.25em;border-radius:999px;border:0;background:var(--ink);color:var(--cream);font-weight:800;font-size:1.02em;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.4),background-color .2s,color .2s}
+.btn{display:inline-flex;align-items:center;min-height:44px;gap:.55em;padding:.72em 1.25em;border-radius:999px;border:0;background:var(--ink);color:var(--cream);font-weight:800;font-size:1.02em;line-height:1.2;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1.4),background-color .2s,color .2s}
 .btn .arr{transition:transform .25s cubic-bezier(.2,.9,.3,1.4)}
 .btn:hover .arr{transform:translateX(4px)}
 .btn--line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
@@ -133,12 +133,14 @@ button{font:inherit;color:inherit}
 .course__unit{font-size:clamp(22px,2.6vw,44px);font-weight:900;line-height:1;padding-bottom:.42em;margin-left:.1em}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .course__num::after{content:attr(data-n);position:absolute;left:-.028em;top:-.028em;color:transparent;-webkit-text-fill-color:transparent;background:var(--shot) var(--pos,50% 0)/var(--size,cover) no-repeat;-webkit-background-clip:text;background-clip:text;padding-right:.06em}
+  /* a pale screenshot gets a warm tint, multiplied inside the numeral window only (the card below stays untinted) */
+  .course--methods .course__num::after{background:linear-gradient(var(--tint),var(--tint)),var(--shot) var(--pos,50% 0)/var(--size,cover) no-repeat;background-blend-mode:multiply;-webkit-background-clip:text;background-clip:text}
 }
 .course--measurement{--shot:url(img/course-measurement.webp);--c:#F0B441;--pos:8% 34%;--size:185%}
 .course--advstat{--shot:url(img/course-advstat.webp);--c:#5ECBD0;--pos:92% 52%;--size:230%}
 .course--multivariate{--shot:url(img/course-multivariate.webp);--c:#C99A5B;--pos:50% 46%;--size:150%}
-.course--realworld{--shot:url(img/course-realworld.webp);--c:#C2571A;--pos:10% 6%;--size:210%}
-.course--methods{--shot:url(img/course-methods.webp);--c:#D9431E;--pos:50% 43%;--size:120%}
+.course--realworld{--shot:url(img/course-realworld.webp);--c:#C2571A;--pos:10% 3%;--size:260%}
+.course--methods{--shot:url(img/course-methods.webp);--c:#D9431E;--pos:50% 41%;--size:190%;--tint:#FF9A5A}
 .course__shot{display:block;border-radius:var(--r);overflow:hidden;aspect-ratio:1256 / 820;background:var(--ink);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
 .course__shot img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .course--methods .course__shot,.course--realworld .course__shot{box-shadow:inset 0 0 0 3px var(--ink)}
@@ -232,35 +234,38 @@ button{font:inherit;color:inherit}
 
 /* ───────────── 一路走來 career ───────────── */
 .sec--career{background:var(--cream2)}
-.road{--span:calc(var(--y1) - var(--y0));--H:clamp(500px,64vh,580px);--rr:clamp(16px,2vw,30px);position:relative;margin-right:calc(var(--pad) * -1)}
+.road{--span:calc(var(--y1) - var(--y0));--H:clamp(560px,76vh,780px);--rr:clamp(18px,2.2vw,34px);position:relative;margin-right:calc(var(--pad) * -1)}
 .road__bars{position:relative;height:var(--H)}
 .glaze{--x:calc((var(--s) - var(--y0)) / var(--span) * 100%);--w:calc((var(--e) - var(--s)) / var(--span) * 100%)}
 .glaze__bar{position:absolute;left:var(--x);width:var(--w);top:calc(var(--H) * var(--t));height:calc(var(--H) * var(--h));border-radius:var(--rr);background:var(--col);mix-blend-mode:multiply}
 .glaze[data-open] .glaze__bar{border-radius:var(--rr) 0 0 var(--rr)}
 .glaze__label{position:absolute;left:var(--x);top:calc(var(--H) * .70);max-width:var(--lw,17em);display:flex;flex-direction:column;align-items:flex-start;line-height:1.3}
-.glaze__label b{font-size:clamp(20px,2.1vw,34px);font-weight:900;line-height:1.15}
-.glaze__when{font-weight:900;font-size:.92em;font-variant-numeric:tabular-nums;margin-top:.2em}
-.glaze__org{font-weight:600;font-size:.86em;line-height:1.4;margin-top:.25em}
-/* three lanes that overlap: upper .22–.46, middle .34–.60, lower .50–.65 */
-.glaze--consultctr{--col:var(--pink);--t:.26;--h:.21}
-.glaze--bigdata{--col:#79C3EE;--t:.26;--h:.21}
-.glaze--fellow{--col:var(--shovel);--t:.36;--h:.22}
-.glaze--now{--col:var(--amber);--t:.36;--h:.22}
-.glaze--visit{--col:var(--apricot);--t:.50;--h:.13}
-.glaze--consult{--col:var(--ink);--t:.955;--h:.016}
-.glaze--consult .glaze__bar{mix-blend-mode:normal;height:7px;border-radius:4px 0 0 4px}
+.glaze__label b{font-size:clamp(22px,2.35vw,40px);font-weight:900;line-height:1.12}
+.glaze__when{font-weight:900;font-size:clamp(15px,1.15vw,19px);font-variant-numeric:tabular-nums;margin-top:.25em}
+.glaze__org{font-weight:600;font-size:clamp(13.5px,.98vw,16px);line-height:1.4;margin-top:.25em}
+/* one tall band underneath (2011–2021); 2012–2014 and 2019–2021 overlap its top; 2019–2020 sits inside it; 2025→ runs off */
+.glaze--fellow{--col:var(--shovel);--t:.30;--h:.40}
+.glaze--consultctr{--col:var(--pink);--t:.19;--h:.30}
+.glaze--bigdata{--col:#79C3EE;--t:.19;--h:.30}
+.glaze--visit{--col:var(--apricot);--t:.535;--h:.125}
+.glaze--now{--col:var(--amber);--t:.30;--h:.40}
+.glaze--consult{--col:var(--ink);--t:.935;--h:.016}
+.glaze--consult .glaze__bar{mix-blend-mode:normal;height:10px;border-radius:5px 0 0 5px}
 /* labels above their bar: a leader runs from the words down into the glaze */
-.glaze--consultctr .glaze__label,.glaze--bigdata .glaze__label{top:0;left:calc(var(--x) + var(--rr));height:calc(var(--H) * .26 + 14px);padding-left:14px;border-left:5px solid var(--ink);border-radius:3px;--lw:19em}
-/* labels under their bar */
+.glaze--consultctr .glaze__label,.glaze--bigdata .glaze__label{top:0;left:calc(var(--x) + var(--rr));height:calc(var(--H) * .19 + 16px);padding-left:14px;border-left:5px solid var(--ink);border-radius:3px;--lw:20em}
+/* labels under their bar, leader up into it */
 .glaze--fellow .glaze__label,.glaze--visit .glaze__label{left:calc(var(--x) + var(--rr));padding-left:14px;border-left:5px solid var(--ink);border-radius:3px}
-.glaze--fellow .glaze__label{top:calc(var(--H) * .58 - 14px);padding-top:calc(var(--H) * .10 + 14px);--lw:15em}
-.glaze--visit .glaze__label{top:calc(var(--H) * .63 - 14px);padding-top:calc(var(--H) * .05 + 14px);--lw:23em}
-.glaze--consult .glaze__label{max-width:calc(20% - 8px)}
+.glaze--fellow .glaze__label{top:calc(var(--H) * .70 - 16px);padding-top:calc(var(--H) * .02 + 16px);--lw:15em}
+.glaze--visit .glaze__label{top:calc(var(--H) * .66 - 16px);padding-top:calc(var(--H) * .06 + 16px);--lw:min(24em,calc(40% - var(--rr) - var(--pad) - 20px))}
+/* 2007→: a thin ink track with its name on it, so it reads as one more role, never as an axis */
+.glaze--consult .glaze__label{top:calc(var(--H) * .935 + 5px);left:var(--x);transform:translateY(-50%);flex-direction:row;align-items:baseline;gap:.6em;background:var(--ink);color:var(--cream2);padding:.5em 1em .55em;border-radius:999px;max-width:none;white-space:nowrap}
+.glaze--consult .glaze__label b{font-size:clamp(17px,1.5vw,24px)}
+.glaze--consult .glaze__when{margin:0;font-size:clamp(13px,1vw,16px)}
 /* the present: the words stand in the open years and point at the glaze that runs off the edge */
-.glaze--now .glaze__label{left:auto;right:calc(100% - var(--x) + 16px);top:calc(var(--H) * .36);height:calc(var(--H) * .22);justify-content:center;align-items:flex-end;text-align:right;max-width:none;white-space:nowrap}
-.glaze--now .glaze__label b{font-size:clamp(24px,2.7vw,44px)}
-.road__years{position:relative;height:2em;margin-top:10px}
-.road__years span{position:absolute;left:calc((var(--s) - var(--y0)) / var(--span) * 100%);font-weight:900;font-size:clamp(13px,1.1vw,17px);font-variant-numeric:tabular-nums;line-height:1}
+.glaze--now .glaze__label{left:auto;right:calc(100% - var(--x) + 16px);top:calc(var(--H) * .30);height:calc(var(--H) * .40);justify-content:center;align-items:flex-end;text-align:right;max-width:none;white-space:nowrap}
+.glaze--now .glaze__label b{font-size:clamp(26px,2.9vw,48px)}
+.road__years{position:relative;height:2em;margin-top:16px}
+.road__years span{position:absolute;left:calc((var(--s) - var(--y0)) / var(--span) * 100%);font-weight:900;font-size:clamp(14px,1.2vw,19px);font-variant-numeric:tabular-nums;line-height:1}
 .career__notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,56px);margin-top:clamp(36px,7vh,80px);max-width:1180px}
 .career__notes p{font-weight:700;font-size:1.04em}
 .career__notes .quiet{font-weight:500;font-size:.96em}
@@ -280,8 +285,12 @@ button{font:inherit;color:inherit}
 /* ───────────── 來信 contact ───────────── */
 .sec--contact{background:var(--shovel);padding-bottom:0}
 .motto{font-size:clamp(34px,7.7vw,150px);font-weight:900;line-height:1.14;letter-spacing:-.015em;font-variation-settings:"wght" 900}
-.motto__l{display:block;white-space:nowrap}
-.grubby{position:relative;display:inline-block;color:var(--cream);text-shadow:.04em .045em 0 var(--ink);padding:0 .03em}
+.motto__l{position:relative;display:block;white-space:nowrap}
+.grubby{position:relative;display:inline-block;padding:0 .03em;color:#FFE9A8;filter:drop-shadow(.04em .045em 0 var(--ink))}
+/* clean gold: a static fill (never a moving background-clip) */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .grubby{background:linear-gradient(174deg,#FFF4C8 6%,#FFD95C 30%,#E8A20A 50%,#B97800 57%,#FFE07E 72%,#F5B82A 88%,#C98400 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+}
 .contact__row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:clamp(28px,6vh,64px)}
 .contact__who{font-weight:800;font-size:clamp(16px,1.3vw,20px);margin-left:.4em}
 .copybtn__status{font-weight:900}
@@ -300,6 +309,10 @@ button{font:inherit;color:inherit}
 .swatch--ink{--sw:var(--ink)}
 .swatch--verm{--sw:var(--verm)}
 .swatch--cobalt{--sw:var(--cobalt)}
+/* the glove's label points left, so it never sits on top of the shovel's (same height in the photo) */
+.swatch--verm{left:auto;right:calc((1 - var(--px)) * 100%);flex-direction:row-reverse}
+.swatch--verm i{margin-left:0;margin-right:calc(clamp(16px,1.5vw,22px) / -2)}
+.swatch.swatch--verm::before{width:calc(var(--pw) * var(--px) + var(--out,14px));margin:0 4px 0 10px;transform-origin:100% 50%}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-top:clamp(56px,10vh,120px);padding:22px 0 76px;border-top:5px solid var(--ink);border-radius:3px;font-weight:800;font-size:.94em}
 .foot__brand{display:inline-flex;align-items:center;gap:.5em;font-weight:900;text-decoration:none;letter-spacing:.04em}
 .foot nav{display:flex;flex-wrap:wrap;gap:4px 1.3em}
@@ -363,11 +376,16 @@ button{font:inherit;color:inherit}
 
 @media (max-width:700px){
   .nav{padding:10px 10px;gap:6px}
-  .nav__brand,.nav__links{height:42px}
+  /* phone tap targets: every link/button ≥ 44 px */
+  .nav__brand,.nav__links{height:48px}
   .nav__brand{font-size:.98rem;padding:0 .8em 0 .55em;gap:.4em}
-  .nav__links{padding:0 4px}
-  .nav__links a{height:34px;padding:0 .56em;font-size:.92rem}
-  .motion{left:10px;top:auto;bottom:10px;height:36px}
+  .nav__links{padding:0 2px}
+  .nav__links a{height:44px;min-width:44px;justify-content:center;padding:0 .5em;font-size:.92rem}
+  /* phone: the pill is not fixed (it covered running text): it sits in the footer's empty bottom strip, in the flow, adding no height */
+  .motion{position:relative;left:auto;top:auto;bottom:auto;display:flex;width:max-content;height:44px;margin:-68px 0 24px var(--pad)}
+  .foot__brand{min-height:44px}
+  .foot nav{gap:0 .9em}
+  .foot nav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0}
 
   /* courses: native horizontal snap scroller, one numeral per panel */
   .sec--teach{padding-left:0;padding-right:0}
@@ -408,14 +426,16 @@ button{font:inherit;color:inherit}
   .news{grid-template-columns:1fr}
 
   /* career: glazes on top, the labels become a keyed list underneath */
-  .road__bars{height:auto;padding-top:150px;display:flex;flex-direction:column;gap:16px}
+  .road__bars{height:auto;padding-top:206px;display:flex;flex-direction:column;gap:16px}
   .glaze__bar,.glaze--consult .glaze__bar{top:calc(var(--mt) * 1px);height:calc(var(--mh) * 1px);border-radius:14px}
   .glaze[data-open] .glaze__bar{border-radius:14px 0 0 14px}
-  .glaze--fellow{--mt:34;--mh:54}.glaze--consultctr{--mt:16;--mh:54}.glaze--bigdata{--mt:16;--mh:54}.glaze--visit{--mt:66;--mh:34}.glaze--now{--mt:34;--mh:54}.glaze--consult{--mt:116;--mh:7}
+  .glaze--fellow{--mt:64;--mh:74}.glaze--consultctr{--mt:36;--mh:62}.glaze--bigdata{--mt:36;--mh:62}.glaze--visit{--mt:98;--mh:26}.glaze--now{--mt:64;--mh:74}.glaze--consult{--mt:170;--mh:8}
   .glaze .glaze__label{position:relative;left:auto;right:auto;top:auto;height:auto;max-width:none;padding:0 0 0 34px;border:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;white-space:normal}
   .glaze .glaze__label b{font-size:22px}
   .glaze__label::before{content:"";position:absolute;left:0;top:.2em;width:22px;height:22px;border-radius:8px;background:var(--col)}
-  .road__years{position:absolute;left:0;right:0;top:128px;margin:0}
+  .glaze--consult .glaze__label{background:none;color:inherit;transform:none;flex-direction:column;align-items:flex-start;gap:0;white-space:normal;border-radius:0}
+  .glaze--consult .glaze__label::before{height:8px;top:.55em;border-radius:4px}
+  .road__years{position:absolute;left:0;right:0;top:0;margin:0}   /* years on top on a phone, so the 2007→ track below never reads as the axis */
   .road__years span:nth-child(2n){display:none}
   .career__notes{grid-template-columns:1fr}
 
@@ -431,6 +451,12 @@ button{font:inherit;color:inherit}
   .source__photo{margin:0}
   .swatch{font-size:13px;--out:8px}
   .swatch::before{margin:0 6px 0 3px}
+  .swatch--verm{left:calc(var(--px) * 100%);right:auto;flex-direction:row}
+  .swatch--verm i{margin-right:0;margin-left:calc(clamp(16px,1.5vw,22px) / -2)}
+  .swatch.swatch--verm::before{width:calc(var(--pw) * (1 - var(--px)) + var(--out,14px));margin:0 6px 0 3px;transform-origin:0 50%}
+  /* glove (y .69) and shovel (y .735) are 13 px apart on a phone: their pills step apart so they never overlap */
+  .swatch--verm b{transform:translateY(-17px)}
+  .swatch--shovel b{transform:translateY(4px)}
   .foot{flex-direction:column;align-items:flex-start}
 }
 
@@ -527,6 +553,53 @@ html.anim .tool.is-flat .tool__plate{transform:perspective(1100px) rotateX(86deg
 .tool__blade{position:absolute;z-index:3;width:84px;height:28px;border-radius:10px 10px 15px 15px;background:var(--amber);box-shadow:inset 0 -6px 0 #D97700;pointer-events:none;transform-origin:0 50%}
 .tool__blade::before{content:"";position:absolute;left:8px;top:50%;width:22px;height:9px;margin-top:-4.5px;border-radius:5px;background:#5B6470;transform:translateX(-100%)}
 
+/* #life: the watercolour paints itself. One canvas over the picture inside its own figure (no text there); hidden once
+   the real image is fully painted. Pin 3 (desktop gate): .life sits in a sticky .life__pin, .life__run is the travel. */
+.life__main{position:relative}
+.life__cv{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:1}
+.life__pin{position:sticky;z-index:1}
+.life__run{display:block}
+.life__replay{position:absolute;left:clamp(10px,1.4vw,22px);top:clamp(10px,1.4vw,22px);z-index:3;display:inline-flex;align-items:center;gap:.45em;min-height:44px;padding:0 1.05em 0 .85em;border:0;border-radius:999px;background:var(--cream);color:var(--ink);box-shadow:0 0 0 2.5px var(--ink);font-weight:900;font-size:.92rem;line-height:1;cursor:pointer;transform:rotate(-1.2deg)}
+.life__replay svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.life__replay:hover{background:var(--shovel)}
+.life__replay[hidden]{display:none}
+
+/* #contact: grime over 髒兮兮 (motion on only; the DOM word underneath is always the clean gold) */
+.grubby__cv{position:absolute;z-index:2;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.grubby__hint{position:absolute;z-index:3;left:0;top:0;transform:rotate(-5deg);transform-origin:100% 100%;display:inline-flex;align-items:center;min-height:44px;padding:0 1em;border:0;border-radius:999px 999px 999px 6px;background:var(--cream);color:var(--ink);box-shadow:0 0 0 2.5px var(--ink);font:inherit;font-size:clamp(14px,1.1vw,17px);font-weight:900;line-height:1;letter-spacing:.04em;white-space:nowrap;cursor:pointer;transition:opacity .3s,transform .3s;font-variation-settings:normal}
+.grubby__hint:hover{background:var(--ink);color:var(--cream)}
+.grubby__hint.is-gone{opacity:0;transform:translateX(24px) rotate(-5deg)}
+.grubby__hint[hidden]{display:none}
+/* #contact closing photo: on enter the four lines draw from the photo out to their words, one after another */
+html.anim .source.is-wait .swatch i{transform:scale(0)}
+html.anim .source.is-wait .swatch::before{transform:scaleX(0)}
+html.anim .source.is-wait .swatch b{clip-path:inset(-10% 100% -10% 0)}
+.swatch::before{transform-origin:0 50%}
+html.anim .source.is-go .swatch i{transform:none;transition:transform .32s cubic-bezier(.3,1.6,.5,1) calc(var(--k) * .42s)}
+html.anim .source.is-go .swatch::before{transform:none;transition:transform .42s cubic-bezier(.6,0,.25,1) calc(var(--k) * .42s + .16s)}
+html.anim .source.is-go .swatch b{clip-path:inset(-10% 0 -10% 0);transition:clip-path .34s cubic-bezier(.5,0,.2,1) calc(var(--k) * .42s + .5s)}
+.swatch--shovel{--k:0}.swatch--ink{--k:1}.swatch--verm{--k:2}.swatch--cobalt{--k:3}
+
+/* #career: before it scrolls in (html.anim, below the fold at boot) the glazes are dry; app.js pours them left → right */
+html.anim .road.is-dry .glaze__bar,html.anim .road.is-dry .glaze__label{clip-path:inset(-4px 100% -4px 0)}
+
+/* #talks: the spotlight (app.js, one-shot). Beam under the photos on the pink, a soft glow of the same wedge over them */
+.spot{position:absolute;inset:0;pointer-events:none}
+.spot__beam,.spot__glow{position:absolute;inset:0;background:var(--shovel)}
+.spot__beam{z-index:0}
+.stagepics{isolation:isolate}
+.spot__glow{z-index:3;opacity:.32;mix-blend-mode:multiply}
+.spot__blade{position:absolute;z-index:4;left:89%;top:-7%;width:clamp(58px,6vw,92px);height:clamp(22px,2vw,30px);margin-top:-11px;border-radius:10px 10px 15px 15px;background:var(--amber);box-shadow:inset 0 -6px 0 #D97700;transform-origin:0 50%}
+.spot__blade::before{content:"";position:absolute;right:-16px;top:50%;width:20px;height:9px;margin-top:-4.5px;border-radius:5px;background:#5B6470}
+html.anim .venues.is-quiet li{font-variation-settings:"wght" 500}
+
+/* #lab: tokens trail the pointer UNDER the text (news sits above them); before scroll-in they wait behind the numeral */
+html.anim .crew__dots i{position:relative;z-index:0;pointer-events:none;will-change:transform}
+html.anim .sec--lab .news{position:relative;z-index:1}
+html.anim .sec--lab .sec__head{position:relative;z-index:1}
+html.anim .crew.is-out .crew__dots{visibility:hidden}
+html.anim .sec--lab.is-covered .news__item{clip-path:inset(-12px 100% -12px 0)}
+
 /* ═════════════ publications.html — the search is the headline ═════════════ */
 .phero{position:relative;background:var(--shovel);padding:clamp(84px,11.5vh,112px) var(--pad) clamp(30px,5vh,56px)}
 .phero__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22em);align-items:end;gap:clamp(16px,3vw,56px)}
@@ -571,7 +644,7 @@ html:not(.js) .finder__count{display:none}
 .pub[hidden]{display:none}
 .pub.is-out{transform:translateX(64px);opacity:0}
 .pub__title{font-size:clamp(19px,1.95vw,30px);font-weight:800;line-height:1.36;letter-spacing:-.003em;max-width:34em}
-.pub__title mark{background:var(--shovel);color:inherit;border-radius:.2em;padding:0 .08em;margin:0 -.08em}
+.pub__title mark{background:var(--shovel);color:inherit;font-weight:900;border-radius:999px;padding:.02em .32em .06em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .pub__by{margin-top:.5em;font-weight:600;line-height:1.9;max-width:44em}
 .me{display:inline-block;background:var(--shovel);font-weight:900;line-height:1.2;padding:.16em .55em .2em;border-radius:999px;white-space:nowrap}
 .pub__src{margin-top:.15em;font-weight:800;font-size:.95em}
@@ -591,7 +664,9 @@ html:not(.js) .finder__count{display:none}
   .phero__h{font-size:11vw}
   .yearbar{grid-template-columns:1fr}
   .year--all{justify-self:start}
-  .years{gap:4px}
+  /* phone: nine columns would be 36 px wide; two rows of five keep every year a ≥ 44 px target */
+  .years{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px}
+  .year--all .year__label{min-height:44px;display:flex;align-items:center}
   .year__cells i{height:20px;border-radius:7px}
   .finder input{border-bottom-width:5px}
   .finder__clear{bottom:calc(.4em + 5px)}
