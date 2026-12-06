@@ -1,0 +1,25 @@
+const { chromium } = require('playwright');
+const out = process.argv[2]; const U = 'https://robbinlin.github.io/linmyself/';
+(async () => {
+  const b = await chromium.launch(); const errs = [];
+  const hook = (p, tag) => { p.on('pageerror', e => errs.push(tag + ' pageerror ' + String(e).slice(0, 160))); p.on('console', m => { if (m.type() === 'error') errs.push(tag + ' console ' + m.text().slice(0, 160)); }); p.on('requestfailed', r => errs.push(tag + ' reqfail ' + r.url().slice(0, 90))); p.on('response', r => { if (r.status() >= 400) errs.push(tag + ' ' + r.status() + ' ' + r.url().slice(0, 90)); }); };
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const p = await ctx.newPage(); hook(p, 'D');
+  await p.goto(U + '?cb=' + Date.now(), { waitUntil: 'networkidle', timeout: 90000 });
+  await p.waitForTimeout(4800);
+  const info = await p.evaluate(() => ({ ready: window.__ready, cls: document.documentElement.className, font: document.fonts.check('900 40px "Chiron GoRound TC"', '林彥光'), H: document.documentElement.scrollHeight, css: [...document.styleSheets].map(s => s.href).filter(Boolean).map(h => h.slice(-40)), js: [...document.scripts].map(s => s.src).filter(Boolean).map(h => h.slice(-30)) }));
+  console.log(JSON.stringify(info));
+  await p.screenshot({ path: out + '/live-hero.png' });
+  const q = await ctx.newPage(); hook(q, 'P');
+  await q.goto(U + 'publications.html?cb=' + Date.now(), { waitUntil: 'networkidle', timeout: 90000 }); await q.waitForTimeout(1500);
+  console.log('pubs', JSON.stringify(await q.evaluate(() => ({ ready: window.__ready, papers: document.querySelectorAll('[data-year], .paper, .pub').length, H: document.documentElement.scrollHeight }))));
+  await ctx.close();
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' });
+  const m = await c2.newPage(); hook(m, 'M');
+  await m.goto(U + '?cb=' + Date.now(), { waitUntil: 'networkidle', timeout: 90000 }); await m.waitForTimeout(4500);
+  console.log('phone', JSON.stringify(await m.evaluate(() => ({ ready: window.__ready, overflowX: document.documentElement.scrollWidth - innerWidth }))));
+  await m.screenshot({ path: out + '/live-phone.png' });
+  await c2.close();
+  console.log('errors', JSON.stringify(errs.slice(0, 10)));
+  await b.close();
+})();
