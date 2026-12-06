@@ -3,7 +3,7 @@
 import re, html, collections
 SRC = '/home/user/lab/source/publications.html'
 OUT = '/home/user/lab/builds/a-poster/site/publications.html'
-V = '202612062000'
+V = '202612060849'
 s = open(SRC, encoding='utf8').read()
 groups = collections.OrderedDict()
 for m in re.finditer(r'<h2 class="year-head[^"]*">(\d{4})</h2>\s*<ul[^>]*>(.*?)</ul>', s, re.S):
@@ -53,7 +53,8 @@ page = '''<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="林彥光的 27 篇代表著作｜2018 至 2026 年">
 <meta property="og:description" content="林彥光 2018 至 2026 年在運動與健康領域的 27 篇代表著作，依年份排列，附作者與期刊。">
-<meta property="og:image" content="img/portrait-snow.jpg">
+<meta property="og:image" content="https://robbinlin.github.io/linmyself/img/portrait-snow.jpg">
+<meta property="og:url" content="https://robbinlin.github.io/linmyself/publications.html">
 <meta name="theme-color" content="#FFC21A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>html{background:#FFC21A}</style>

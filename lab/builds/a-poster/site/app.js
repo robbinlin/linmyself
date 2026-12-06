@@ -502,7 +502,7 @@
       if (g.r > W - m) T.x -= g.r - (W - m); if (g.b > VH - m) T.y -= g.b - (VH - m); if (g.t < 90) T.y += 90 - g.t;
       g = gl(T.x, T.y); if (g.t < face.b && g.b > face.t && g.l < face.r && g.r > face.l) T.x += face.r + 12 - g.l;
       var far = 0; [[0, 0], [W, 0], [0, VH], [W, VH]].forEach(function (c) { far = Math.max(far, Math.hypot(c[0] - T.x, c[1] - T.y)); });
-      G = { W: W, VH: VH, dpr: dpr, s0: s0, T: T, sMax: far / (PV.r * s0) * 1.02 }; last = -1;
+      G = { W: W, VH: VH, dpr: dpr, s0: s0, T: T, sMax: far / (PV.r * s0) * 1.13 }; last = -1;   // 1.13: even the .9 safety disc passes the far corner
     }
     function render(p) {
       if (p === last) return; last = p;
@@ -513,8 +513,16 @@
       var e = u * u * (3 - 2 * u), s = g.s0 * Math.exp(Math.log(g.sMax) * e), fs = RF * s;
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#FFC21A'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
-      ctx.font = '900 ' + (fs * g.dpr).toFixed(2) + 'px ' + FONT; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(GL, (g.T.x - PV.px * s) * g.dpr, (g.T.y - PV.py * s) * g.dpr);
+      /* browsers clamp a font size at about 10 000 px (the glyph then lands off-screen and the stage goes solid yellow),
+         so the size is split: the font never exceeds 2048 px and the rest is a canvas scale (still vector, still crisp) */
+      var F = fs * g.dpr, base = Math.min(F, 2048), k = F / base;
+      ctx.setTransform(k, 0, 0, k, (g.T.x - PV.px * s) * g.dpr, (g.T.y - PV.py * s) * g.dpr);
+      ctx.font = '900 ' + base.toFixed(2) + 'px ' + FONT; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(GL, 0, 0);
+      /* safety net: the disc inscribed in the ink at the pivot. Inside the glyph it changes nothing; if an engine ever
+         fails to draw the giant glyph, the window still opens steadily and ends on the whole photo. */
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath(); ctx.arc(g.T.x * g.dpr, g.T.y * g.dpr, PV.r * s * g.dpr * .9, 0, 6.2832); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
     }
     function target() { var r = fig.getBoundingClientRect(); return clamp(-r.top / (r.height - G.VH), 0, 1); }
@@ -588,50 +596,79 @@
   var toolsOff = null;
 
   /* ───────── #life: the watercolour paints itself (pin 3 on desktop, a 3.5 s one-shot elsewhere) ─────────
-     Three layers made offline from the real picture (tools/paint_layers.py): graphite lines, colour washes a little off
-     the lines, then the real image. Each is uncovered through its own brush time map (R/G/B of life-wc-time.webp: the
-     moment a rough-edged stroke reaches each pixel), so render(p) is a pure function of progress. ONE canvas lies over
-     the picture inside its figure (no text there); once the real image is fully painted the canvas is hidden, so the
-     end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh; otherwise IntersectionObserver
-     plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
-  var life = null, V = '202612061900';
+     The way someone would paint it, from layers made offline out of the real picture (tools/paint_layers.py):
+       pencil   an under-drawing of the main shapes; every line grows from one end, big shapes first
+       wash 1   flat, pale, simplified colour areas, a little off the lines, blooming from seed points with a wet edge
+       wash 2   the deeper glazes inside them
+       picture  the darker paint settles in the same order (`darken` first, then the real image), the two faces last
+     Each layer is uncovered through its own time map (life-wc-time.webp, 640×720: top half R/G/B = pencil / wash 1 /
+     wash 2, bottom half = picture; value = the moment the pixel is reached), so render(p) is a pure function of
+     progress. ONE canvas lies over the picture inside its figure (no text there); once the real image is fully painted
+     the canvas is hidden, so the end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh;
+     otherwise IntersectionObserver plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
+  var life = null, V = '202612060849';
   function Paint(sec, pinned) {
     var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
-    var MW = 640, MH = 360, T = null, md = null, Lr = {}, alive = true, last = -1, raf = 0, G = null, pin = null, run = null, btn = null, io = null, playing = false, waiting = false;
-    var PH = [[0, .36], [.25, .68], [.55, .97]], PAPER = '#FBF8F1', lut = new Uint8Array(256);
+    var MW = 640, MH = 360, T = null, md = null, rim = [], Lr = {}, Src = null, alive = true, last = -1, raf = 0, G = null, pin = null, run = null, btn = null, io = null, playing = false, waiting = false;
+    var PH = [[0, .27], [.18, .45], [.33, .6], [.48, .9]], PAPER = '#FBFAF4', lut = new Uint8Array(256);   // pencil, wash 1, wash 2, picture; then .90 → .94 hand-over to the <img>, .94 → 1 the finished picture is held
     cv.className = 'life__cv'; cv.setAttribute('aria-hidden', 'true'); cv.style.visibility = 'hidden'; fig.appendChild(cv);
     mk.width = MW; mk.height = MH; img.loading = 'eager';
 
     function size() {
       var w = fig.clientWidth, h = fig.clientHeight, d = Math.min(window.devicePixelRatio || 1, FINE ? 2 : 1.5), cw = Math.min(1600, Math.round(w * d));
       cv.width = sc.width = cw; cv.height = sc.height = Math.max(1, Math.round(cw * h / w)); last = -1;
+      if (Src) ['pen', 'w1', 'w2', 'photo'].forEach(function (k, i) {          // every layer once at canvas size: the passes are plain blits
+        var c = Lr[k] || (Lr[k] = D.createElement('canvas')), x = c.getContext('2d'); c.width = cv.width; c.height = cv.height;
+        x.imageSmoothingQuality = 'high'; x.drawImage(Src[i], 0, 0, c.width, c.height);
+        if (!i && c.width < 960) x.drawImage(Src[i], 0, 0, c.width, c.height);      // small screens: the thinned pencil gets a second coat
+      });
     }
-    function layer(k, u, src, op) {
-      if (u <= 0) return;
-      var w = cv.width, h = cv.height, i;
-      ctx.globalCompositeOperation = op;
-      if (u >= 1) { ctx.drawImage(src, 0, 0, w, h); return; }
-      for (i = 0; i < 256; i++) lut[i] = clamp((u - i / 255) / .035, 0, 1) * 255;
-      var a = md.data, t = T[k], n = t.length;
+    /* a mask: alpha = f(moment) from time map k, written into a 640×360 canvas (d = which pixels carry it) */
+    function mask(k, f, d) {
+      var a = d.data, t = T[k], n = t.length, i, any = 0;
+      for (i = 0; i < 256; i++) any |= (lut[i] = f(i / 255) * 255 + .5);
+      if (!any) return false;
       for (i = 0; i < n; i++) a[i * 4 + 3] = lut[t[i]];
-      mx.putImageData(md, 0, 0);
-      sx.globalCompositeOperation = 'copy'; sx.drawImage(mk, 0, 0, w, h);
-      sx.globalCompositeOperation = 'source-in'; sx.drawImage(src, 0, 0, w, h);
-      ctx.drawImage(sc, 0, 0);
+      mx.putImageData(d, 0, 0); return true;
+    }
+    /* one pass: the layer (already at canvas size) drawn through the stretched mask */
+    function pass(k, f, src, op) {
+      if (!mask(k, f, md)) return;
+      sx.globalCompositeOperation = 'copy'; sx.drawImage(mk, 0, 0, cv.width, cv.height);
+      sx.globalCompositeOperation = 'source-in'; sx.drawImage(src, 0, 0);
+      ctx.globalCompositeOperation = op; ctx.drawImage(sc, 0, 0);
+    }
+    function whole(src, op) { ctx.globalCompositeOperation = op; ctx.drawImage(src, 0, 0); }
+    function wash(k, u, src) {
+      if (u <= 0) return; if (u >= 1) { whole(src, 'multiply'); return; }
+      var s = u * 1.056;
+      pass(k, function (t) { return clamp((s - t) / .016, 0, 1); }, src, 'multiply');                      // the wash behind an irregular front
+      /* wet edge: pigment gathers just behind the front, then evens out. A soft band, so the low-res wash colours
+         kept in rim[k] are enough: one stretched draw, no scratch canvas */
+      if (mask(k, function (t) { var x = (s - t) / .05; return x <= 0 ? 0 : x < .25 ? x * 2 : clamp((1 - x) / .75, 0, 1) * .5; }, rim[k])) { ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(mk, 0, 0, cv.width, cv.height); }
     }
     function render(p) {
       if (!T || p === last) return; last = p;
-      var u = PH.map(function (r) { return clamp((p - r[0]) / (r[1] - r[0]), 0, 1); });
-      if (u[2] >= 1) { cv.style.visibility = 'hidden'; return; }      // finished: the real <img> underneath, untouched
-      cv.style.visibility = '';
+      var u = PH.map(function (r) { return clamp((p - r[0]) / (r[1] - r[0]), 0, 1); }), s, f = clamp((p - PH[3][1]) / .04, 0, 1);
+      if (f >= 1) { cv.style.visibility = 'hidden'; return; }         // finished: the real <img> underneath, untouched
+      cv.style.visibility = ''; cv.style.opacity = f > 0 ? (1 - f).toFixed(3) : '';
+      if (f > 0) { whole(Lr.photo, 'copy'); return; }                 // the painted copy dissolves into the <img> (no snap from canvas resampling to the crisp image)
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = PAPER; ctx.fillRect(0, 0, cv.width, cv.height);
-      layer(0, u[0], Lr.pen, 'source-over'); layer(1, u[1], Lr.wash, 'multiply'); layer(2, u[2], Lr.photo, 'source-over');
+      if (u[0] >= 1) whole(Lr.pen, 'source-over');
+      else if (u[0] > 0) { s = u[0] * 1.012; pass(0, function (t) { return clamp((s - t) / .012, 0, 1); }, Lr.pen, 'source-over'); }
+      wash(1, u[1], Lr.w1); wash(2, u[2], Lr.w2);
+      if (u[3] > 0) {
+        s = u[3] * 1.15;
+        pass(3, function (t) { return clamp((s - t) / .05, 0, 1); }, Lr.photo, 'darken');                 // the darker, crisper paint first
+        pass(3, function (t) { return clamp((s - t - .08) / .07, 0, 1); }, Lr.photo, 'source-over');      // then it settles into the real picture
+      }
       ctx.globalCompositeOperation = 'source-over';
     }
 
     /* pin: .life → sticky stage; a spacer after it gives 150vh of travel. Progress starts when the stage top is at
-       45 % of the viewport and ends when the spacer is used up. Pure function of the spacer's live position. */
+       32 % of the viewport (the paper nearly all in view) and ends when the spacer is used up. Pure function of the
+       spacer's live position. */
     function measure() {
       size(); if (!pinned) return;
       var VH = window.innerHeight; pin.style.top = '0px';
@@ -640,9 +677,10 @@
       var H = b0 - t0, st = Math.max(76, (VH - H) / 2) - t0;
       if (st + t0 + H > VH - 14) st = VH - 14 - H - t0;
       var S = Math.round(VH * 1.5); run.style.height = S + 'px'; pin.style.top = Math.round(st) + 'px';
-      G = { VH: VH, st: st, S: S, H: pin.offsetHeight, lead: VH * .45 - st }; last = -1;
+      var y0 = Math.max(VH * .32, st + VH * .08);                 // the first line is drawn when the paper is (nearly) all in view, a little before it settles
+      G = { VH: VH, st: st, S: S, H: pin.offsetHeight, y0: y0, lead: y0 - st }; last = -1;
     }
-    function target() { var top = run.getBoundingClientRect().top - G.H; return clamp((G.VH * .45 - top) / (G.lead + G.S), 0, 1); }
+    function target() { var top = run.getBoundingClientRect().top - G.H; return clamp((G.y0 - top) / (G.lead + G.S), 0, 1); }
     function tick() { raf = 0; if (alive) render(target()); }
     function kick() { if (alive && !raf) raf = requestAnimationFrame(tick); }
     function endY() { return run.getBoundingClientRect().top + window.pageYOffset + G.S - G.H - G.st + 2; }
@@ -679,12 +717,13 @@
     }
     measure();
     var below = fig.getBoundingClientRect().top > window.innerHeight * .8;     // already on screen at boot → leave it finished
-    Promise.all([load('img/life-wc-pencil.webp?v=' + V), load('img/life-wc-wash.webp?v=' + V), load('img/life-wc-time.webp?v=' + V), load(img.currentSrc || img.src)]).then(function (r) {
+    Promise.all(['pencil', 'wash1', 'wash2', 'time'].map(function (k) { return load('img/life-wc-' + k + '.webp?v=' + V); }).concat(load(img.currentSrc || img.src))).then(function (r) {
       if (!alive) return;
-      var c = D.createElement('canvas'), x = c.getContext('2d'); c.width = MW; c.height = MH; x.drawImage(r[2], 0, 0, MW, MH);
-      var d = x.getImageData(0, 0, MW, MH).data, n = MW * MH, i; T = [new Uint8Array(n), new Uint8Array(n), new Uint8Array(n)];
-      for (i = 0; i < n; i++) { T[0][i] = d[i * 4]; T[1][i] = d[i * 4 + 1]; T[2][i] = d[i * 4 + 2]; }
-      md = mx.createImageData(MW, MH); Lr = { pen: r[0], wash: r[1], photo: r[3] };
+      var c = D.createElement('canvas'), x = c.getContext('2d'); c.width = MW; c.height = MH * 2; x.drawImage(r[3], 0, 0, MW, MH * 2);
+      var d = x.getImageData(0, 0, MW, MH * 2).data, n = MW * MH, i; T = [new Uint8Array(n), new Uint8Array(n), new Uint8Array(n), new Uint8Array(n)];
+      for (i = 0; i < n; i++) { T[0][i] = d[i * 4]; T[1][i] = d[i * 4 + 1]; T[2][i] = d[i * 4 + 2]; T[3][i] = d[(n + i) * 4]; }
+      md = mx.createImageData(MW, MH); Src = [r[0], r[1], r[2], r[4]]; size();
+      [1, 2].forEach(function (k) { x.globalCompositeOperation = 'copy'; x.drawImage(r[k], 0, 0, MW, MH); rim[k] = x.getImageData(0, 0, MW, MH); });
       if (pinned) { render(target()); jumpHash(); return; }
       below = below && fig.getBoundingClientRect().top > window.innerHeight * .8;
       if (!below) { render(1); btn.hidden = false; return; }
@@ -699,7 +738,7 @@
 
     return {
       pinned: pinned, relayout: onResize, render: render, endY: function () { return G ? endY() : null; },
-      yAt: function (p) { var top = G.VH * .45 - p * (G.lead + G.S); return run.getBoundingClientRect().top + window.pageYOffset - top - G.H; },
+      yAt: function (p) { var top = G.y0 - p * (G.lead + G.S); return run.getBoundingClientRect().top + window.pageYOffset - top - G.H; },
       destroy: function () {
         alive = false; if (raf) cancelAnimationFrame(raf); if (io) io.disconnect();
         window.removeEventListener('scroll', kick); window.removeEventListener('resize', onRz); D.removeEventListener('click', onAnchor);
@@ -722,16 +761,20 @@
     sync(); window.__life = function () { return life; };   // debug hook for tools/life.js
   }
 
-  /* ───────── #contact (a): 髒兮兮 is grubby and can be rubbed clean to gold ─────────
-     The DOM word is always the clean gold (static, every still mode). With motion on, a small canvas clipped to the three
-     glyphs (rasterised after the font is in, glyph by glyph at their real positions) lies on it as grime; pointer / touch
-     drag rubs it away (destination-out). touch-action:pan-y, so a vertical swipe still scrolls. At ~60 % clean it
-     finishes itself and the gold gleams once, then the canvas is removed. The 擦擦看 pill (a button: tap / keyboard) does
-     the same in one go and disappears after the first rub. */
+  /* ───────── #contact (a): 髒兮兮 is grubby and can be rubbed clean to gold foil ─────────
+     The DOM word is always the clean gold foil (static CSS, every still mode). With motion on, a small canvas clipped to
+     the three glyphs (rasterised after the font is in, glyph by glyph at their real positions) lies on it as grime;
+     pointer / touch drag wipes it (destination-out) the way a cloth does: ~30 contact points at fixed offsets each
+     leave their own thin trail along the pointer path, so a wipe is a streaky band with soft, sparse edges, never a
+     round stamp. touch-action:pan-y, so a vertical swipe still scrolls; a touch wipes nothing (and the pill stays) until
+     the gesture has shown it is a rub and not the start of that scroll. At ~60 % clean the cloth finishes the job by
+     itself and the moment follows: one sweep of light across the three glyphs and three tiny sparkles that vanish;
+     then the canvas is removed and what is left is exactly the static gold. The 擦擦看 pill (a button: tap / keyboard)
+     does the same in one go and disappears after the first rub. */
   var rubs = [];
   function Rub(word) {
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), hint = D.createElement('button');
-    var alive = true, dpr = 1, G = null, down = false, lx = 0, ly = 0, moves = 0, total = 0, done = false, raf = 0, rubbed = false;
+    var alive = true, dpr = 1, G = null, down = false, P1 = null, M1 = null, pend = null, moves = 0, total = 0, done = false, raf = 0, rubbed = false, cloth = [];
     var FONT = '"Chiron GoRound TC","PingFang TC","Noto Sans TC",sans-serif', rnd = (function (s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })(27182);
     cv.className = 'grubby__cv'; cv.setAttribute('aria-hidden', 'true');
     hint.type = 'button'; hint.className = 'grubby__hint'; hint.textContent = '擦擦看'; hint.setAttribute('aria-label', '把「髒兮兮」擦乾淨');
@@ -745,67 +788,96 @@
       return { base: base, ch: out };
     }
     function paintGrime() {
-      var cs = getComputedStyle(word), fs = parseFloat(cs.fontSize), w = word.offsetWidth, h = word.offsetHeight, pad = Math.round(fs * .12);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var cs = getComputedStyle(word), fs = parseFloat(cs.fontSize), w = word.offsetWidth, h = word.offsetHeight, pad = Math.round(fs * .14), i;
+      dpr = Math.min(window.devicePixelRatio || 1, FINE ? 2 : 1.5);
       var g = glyphs(fs); G = { pad: pad, w: w + pad * 2, h: h + pad * 2, fs: fs, g: g };
       cv.style.left = cv.style.top = -pad + 'px'; cv.style.width = G.w + 'px'; cv.style.height = G.h + 'px';
       cv.width = Math.round(G.w * dpr); cv.height = Math.round(G.h * dpr);
-      shape('#7C6A4C');
+      shape('#7C6A4C', .035);
       ctx.globalCompositeOperation = 'source-atop';                 // smudges, only on the glyphs
-      var cols = ['#5F4E35', '#8E7958', '#A99063', '#4F4230', '#9B865F'], i;
+      var cols = ['#5F4E35', '#8E7958', '#A99063', '#4F4230', '#9B865F'];
       for (i = 0; i < 70; i++) { ctx.globalAlpha = .25 + rnd() * .45; ctx.fillStyle = cols[(rnd() * cols.length) | 0]; ctx.beginPath(); ctx.ellipse(rnd() * G.w, rnd() * G.h, fs * (.03 + rnd() * .16), fs * (.02 + rnd() * .09), rnd() * 3, 0, 7); ctx.fill(); }
       ctx.lineCap = 'round';
       for (i = 0; i < 9; i++) { ctx.globalAlpha = .22 + rnd() * .2; ctx.strokeStyle = cols[(rnd() * cols.length) | 0]; ctx.lineWidth = fs * (.05 + rnd() * .07); ctx.beginPath(); var x = rnd() * G.w, y = rnd() * G.h; ctx.moveTo(x, y); ctx.quadraticCurveTo(x + fs * .4, y - fs * .2 * rnd(), x + fs * (.5 + rnd()), y + fs * (rnd() - .5) * .4); ctx.stroke(); }
       for (i = 0; i < 260; i++) { ctx.globalAlpha = .35 + rnd() * .5; ctx.fillStyle = rnd() < .7 ? '#3E3324' : '#C9B488'; var s = fs * (.006 + rnd() * .018); ctx.fillRect(rnd() * G.w, rnd() * G.h, s, s); }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       total = count();
+      /* the cloth: a patch of radius R, more contact in the middle than at the rim */
+      var R = Math.max(fs * .16, 13), a, d; cloth = [{ x: 0, y: 0, w: R * .9, a: .42 }];
+      for (i = 0; i < 30; i++) { a = rnd() * 6.2832; d = Math.pow(rnd(), .62); cloth.push({ x: Math.cos(a) * d * R, y: Math.sin(a) * d * R, w: R * (.1 + .26 * rnd()) * (1 - .45 * d), a: (.42 + .5 * rnd()) * (1 - .6 * d * d) }); }
     }
-    function shape(col) {        // the three glyphs, a hair fatter than the gold so no gold peeks round the edge
+    function shape(col, fat) {   // the three glyphs; the grime is a hair fatter than the gold so no gold peeks round the edge
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h);
-      ctx.font = '900 ' + G.fs + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = ctx.strokeStyle = col; ctx.lineWidth = G.fs * .035; ctx.lineJoin = 'round';
-      G.g.ch.forEach(function (c) { ctx.fillText(c.c, G.pad + c.x, G.pad + G.g.base); ctx.strokeText(c.c, G.pad + c.x, G.pad + G.g.base); });
+      ctx.font = '900 ' + G.fs + 'px ' + FONT; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = ctx.strokeStyle = col; ctx.lineWidth = G.fs * fat; ctx.lineJoin = 'round';
+      G.g.ch.forEach(function (c) { ctx.fillText(c.c, G.pad + c.x, G.pad + G.g.base); if (fat) ctx.strokeText(c.c, G.pad + c.x, G.pad + G.g.base); });
     }
     function count() { var d = ctx.getImageData(0, 0, cv.width, cv.height).data, n = 0, i; for (i = 3; i < d.length; i += 16) if (d[i] > 60) n++; return n; }
-    function scrub(x0, y0, x1, y1, k) {
-      var r = Math.max(G.fs * .13, 11);
-      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.globalAlpha = .9 * k; ctx.lineWidth = r * 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      for (var j = 0; j < 3; j++) { var o = (rnd() - .5) * r * 2.4; ctx.globalAlpha = .5 * k; ctx.lineWidth = r * (.3 + rnd() * .5); ctx.beginPath(); ctx.moveTo(x0, y0 + o); ctx.lineTo(x1, y1 + o); ctx.stroke(); }
+    /* one piece of a wipe: every contact point of the cloth draws the same smooth piece of the pointer path (from the
+       last midpoint, round the last point, to the new midpoint: pieces meet tangent to tangent, butt to butt) */
+    function wipe(a, c, b, k, z) {
+      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+      for (var i = 0, f; i < cloth.length; i++) {
+        f = cloth[i]; ctx.globalAlpha = Math.min(1, f.a * k); ctx.lineWidth = f.w * z; ctx.beginPath();
+        ctx.moveTo(a.x + f.x * z, a.y + f.y * z); ctx.quadraticCurveTo(c.x + f.x * z, c.y + f.y * z, b.x + f.x * z, b.y + f.y * z); ctx.stroke();
+      }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
+    function from(p) { P1 = M1 = p; }
+    function to(p, k, z) { var m = { x: (P1.x + p.x) / 2, y: (P1.y + p.y) / 2 }; wipe(M1, P1, m, k, z); P1 = p; M1 = m; }
     function at(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * G.w / r.width, y: (e.clientY - r.top) * G.h / r.height }; }
-    function onDown(e) { if (done) return; down = true; var p = at(e); lx = p.x; ly = p.y; if (e.pointerType === 'mouse') { try { cv.setPointerCapture(e.pointerId); } catch (er) {} } }
+    function onDown(e) {
+      if (done) return; down = true; var p = at(e);
+      if (e.pointerType === 'mouse') { pend = null; from(p); try { cv.setPointerCapture(e.pointerId); } catch (er) {} }
+      else pend = [p];             // touch / pen: held back until it is a rub (sideways, or still ours after three moves); a scroll cancels it first
+    }
     function onMove(e) {
       if (done || !down) return;
-      var p = at(e); scrub(lx, ly, p.x, p.y, 1); lx = p.x; ly = p.y;
+      var p = at(e), q = pend ? pend[pend.length - 1] : P1, i; if (Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < 1.5) return;
+      if (pend) {
+        pend.push(p); var dx = Math.abs(p.x - pend[0].x), dy = Math.abs(p.y - pend[0].y);
+        if (pend.length < 4 && !(dx > dy && dx >= 8)) return;
+        from(pend[0]); for (i = 1; i < pend.length; i++) to(pend[i], 1, 1); pend = null;
+      } else to(p, 1, 1);
       if (!rubbed) { rubbed = true; hint.classList.add('is-gone'); setTimeout(function () { hint.hidden = true; }, 320); }
       if (++moves % 6 === 0 && total && 1 - count() / total >= .6) finish();
     }
-    function onUp() { down = false; }
-    function finish() {          // it finishes itself: a few quick strokes take the rest, then one gleam of gold
-      if (done) return; done = true; down = false; hint.hidden = true;
-      var t0 = performance.now(), path = [], i, n = 7;
-      for (i = 0; i <= n * 6; i++) { var u = i / (n * 6); path.push({ x: G.pad + u * (G.w - G.pad * 2), y: G.h * (.5 + .42 * Math.sin(u * Math.PI * n)) }); }
-      var k = 1;
+    function onUp() { if (down && !done && !pend && P1 !== M1) wipe(M1, P1, P1, 1, 1); down = false; pend = null; }
+    function finish() {          // the cloth takes the rest in a few long passes, then the gold has its moment
+      if (done) return; done = true; down = false; hint.hidden = true; cv.setAttribute('data-s', 'wipe');
+      var t0 = performance.now(), path = [], i, j, n = 5, m = 9, k = 1, x0 = G.pad * .4, x1 = G.w - G.pad * .4;
+      for (j = 0; j < n; j++) for (i = 0; i <= m; i++) { var u = i / m; if (j % 2) u = 1 - u; path.push({ x: x0 + u * (x1 - x0), y: G.h * (.2 + .6 * (j + .5 * i / m) / (n - .5)) + G.fs * .05 * Math.sin(i * 1.9 + j) }); }
+      from(path[0]);
       var f = function (now) {
         raf = 0; if (!alive) return;
-        var u = clamp((now - t0) / 380, 0, 1), m = Math.round(u * (path.length - 1));
-        for (; k <= m; k++) scrub(path[k - 1].x, path[k - 1].y, path[k].x, path[k].y, 1);
+        var u = clamp((now - t0) / 440, 0, 1), q = Math.round((u * u * (3 - 2 * u)) * (path.length - 1));
+        for (; k <= q; k++) to(path[k], 1.5, 1.7);
         if (u < 1 && !D.hidden) { raf = requestAnimationFrame(f); return; }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h); word.classList.remove('is-dirty'); gleam();
+        word.classList.remove('is-dirty'); cv.setAttribute('data-s', 'gleam'); gleam();
       };
       raf = requestAnimationFrame(f);
     }
-    function gleam() {           // one bright band across the gold glyphs, drawn on the same canvas, then the canvas goes
-      var t0 = performance.now();
+    /* the moment: a band of light crosses the three clean glyphs once (drawn only on their faces), and three tiny
+       four-point sparkles flash where it passes. 900 ms, then the canvas goes. Hidden tab → straight to the end. */
+    function gleam() {
+      var t0 = performance.now(), ch = G.g.ch, top = G.pad + G.g.base - G.fs * .86, S = Math.max(G.fs * .085, 5);
+      var sp = [[0, .16, .1, 1], [1, .84, .3, .8], [2, .6, .9, .9]].map(function (q) { var c = ch[Math.min(q[0], ch.length - 1)]; return { x: G.pad + c.x + c.w * q[1], y: top + G.fs * q[2], r: S * q[3] }; });
+      var span = G.w + G.fs * 1.6;
+      sp.forEach(function (s) { var g = (s.x + G.fs * .8) / span, u = 0; while (u < 1 && u * u * (3 - 2 * u) < g) u += .01; s.t = u * 640; });   // when the band gets there
       var f = function (now) {
         raf = 0; if (!alive) return;
-        var u = clamp((now - t0) / 720, 0, 1), x = -G.w * .4 + u * G.w * 1.8;
-        shape('#000'); ctx.globalCompositeOperation = 'source-in';
-        var gr = ctx.createLinearGradient(x - G.fs * .5, 0, x + G.fs * .5, G.h * .4);
-        gr.addColorStop(0, 'rgba(255,250,225,0)'); gr.addColorStop(.5, 'rgba(255,252,236,.95)'); gr.addColorStop(1, 'rgba(255,250,225,0)');
+        var t = now - t0, u = clamp(t / 640, 0, 1), e = u * u * (3 - 2 * u), x = -G.fs * .8 + e * span, i, gr;
+        shape('#000', 0); ctx.globalCompositeOperation = 'source-in';
+        gr = ctx.createLinearGradient(x - G.fs * .62, 0, x + G.fs * .62, G.h * .5);
+        gr.addColorStop(0, 'rgba(255,253,240,0)'); gr.addColorStop(.3, 'rgba(255,253,240,.5)'); gr.addColorStop(.34, 'rgba(255,253,240,.12)'); gr.addColorStop(.42, 'rgba(255,253,240,.55)'); gr.addColorStop(.56, 'rgba(255,255,250,.96)'); gr.addColorStop(.7, 'rgba(255,253,240,.5)'); gr.addColorStop(1, 'rgba(255,253,240,0)');
         ctx.fillStyle = gr; ctx.fillRect(0, 0, G.w, G.h); ctx.globalCompositeOperation = 'source-over';
-        if (u < 1 && !D.hidden) raf = requestAnimationFrame(f); else end();
+        for (i = 0; i < sp.length; i++) {                        // each sparkle opens as the band reaches it and is gone 300 ms later
+          var s = sp[i], v = clamp((t - s.t + 50) / 300, 0, 1); if (v <= 0 || v >= 1) continue;
+          var k = Math.sin(v * Math.PI), r = s.r * (.35 + .9 * k), a = v * 1.1;
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a); ctx.globalAlpha = Math.min(1, k * 1.6);
+          ctx.beginPath(); for (var j = 0; j < 8; j++) { var rr = j % 2 ? r * .2 : r, an = j * Math.PI / 4; ctx[j ? 'lineTo' : 'moveTo'](Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath();
+          ctx.fillStyle = '#FFFEF6'; ctx.strokeStyle = '#14213D'; ctx.lineWidth = Math.max(1, G.fs * .012); ctx.lineJoin = 'round'; ctx.stroke(); ctx.fill(); ctx.restore();
+        }
+        if (t < 900 && !D.hidden) raf = requestAnimationFrame(f); else end();
       };
       raf = requestAnimationFrame(f);
     }
@@ -814,7 +886,10 @@
     cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', onUp); cv.addEventListener('lostpointercapture', onUp);
     if (FINE) cv.addEventListener('pointerleave', onUp);
     hint.addEventListener('click', function () { rubbed = true; finish(); });
-    function place() { hint.style.left = Math.round(word.offsetLeft + word.offsetWidth - hint.offsetWidth * .9) + 'px'; hint.style.top = Math.round(word.offsetTop - hint.offsetHeight - 2) + 'px'; }
+    function place() {           // above the last glyph; the tilted pill's low corner (and its outline) stays 3 px clear of the glyph tops, also at phone sizes
+      var lift = Math.max(2, hint.offsetWidth * .087 + 5.5 - (G ? G.fs : 100) * .12);
+      hint.style.left = Math.round(word.offsetLeft + word.offsetWidth - hint.offsetWidth * .9) + 'px'; hint.style.top = Math.round(word.offsetTop - hint.offsetHeight - lift) + 'px';
+    }
     paintGrime(); place();
     var rz = 0, onRz = function () { clearTimeout(rz); rz = setTimeout(function () { if (alive && !done) { var keep = total ? count() / total : 1; paintGrime(); place(); if (keep < .98) { word.classList.remove('is-dirty'); end(); } } }, 160); };
     window.addEventListener('resize', onRz);

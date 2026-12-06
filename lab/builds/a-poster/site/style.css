@@ -286,18 +286,30 @@ button{font:inherit;color:inherit}
 .sec--contact{background:var(--shovel);padding-bottom:0}
 .motto{font-size:clamp(34px,7.7vw,150px);font-weight:900;line-height:1.14;letter-spacing:-.015em;font-variation-settings:"wght" 900}
 .motto__l{position:relative;display:block;white-space:nowrap}
-.grubby{position:relative;display:inline-block;padding:0 .03em;color:#FFE9A8;filter:drop-shadow(.04em .045em 0 var(--ink))}
-/* clean gold: a static fill (never a moving background-clip) */
+/* 髒兮兮, clean: gold foil, the most polished thing on the page. Three layers of the same three glyphs, all static:
+   the word itself = ink edge + crisp hard shadow (the manner of the giant 27); ::before = a thin highlight edge, a hair
+   up-left; ::after = the foil face, light to deep gold with one bronze horizon. Same in every mode; the grime canvas
+   and the finishing sweep of light (app.js) only ever lie on top. */
+.grubby{position:relative;z-index:0;display:inline-block;padding:0 .03em;color:var(--ink);-webkit-text-stroke:max(.04em,2px) var(--ink);text-shadow:max(.017em,.9px) max(.021em,1.1px) 0 var(--ink),max(.034em,1.7px) max(.042em,2.1px) 0 var(--ink),max(.05em,2.5px) max(.062em,3.1px) 0 var(--ink)}
+.grubby::before,.grubby::after{content:attr(data-text);content:attr(data-text) / "";position:absolute;left:0;top:0;padding:inherit;-webkit-text-stroke:0 transparent;text-shadow:none;pointer-events:none;-webkit-user-select:none;user-select:none}
+.grubby::before{color:#FFFEF4;transform:translate(min(-.011em,-.9px),min(-.014em,-1.1px))}
+.grubby::after{color:#FFD23F}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .grubby{background:linear-gradient(174deg,#FFF4C8 6%,#FFD95C 30%,#E8A20A 50%,#B97800 57%,#FFE07E 72%,#F5B82A 88%,#C98400 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .grubby::after{background:linear-gradient(172deg,#FFFDF0 8%,#FFEFA0 19%,#FFDA52 33%,#F7B414 46.5%,#A05E00 50%,#BF7804 56%,#F3B21A 65%,#FFE27A 77%,#FFF3BE 85%,#F0AA10 96%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+}
+@media (max-width:700px){   /* small glyphs: a hairline ink edge, a thin highlight, a two-step shadow, so the inner strokes of 髒 stay open */
+  .grubby{-webkit-text-stroke:.6px var(--ink);text-shadow:.8px 1px 0 var(--ink),1.6px 2px 0 var(--ink)}
+  .grubby::before{transform:translate(-.5px,-.6px)}
+  .grubby__hint{translate:-10px 0}   /* its tilted corner stayed 2 px past the screen edge at 320 on publications */
 }
 .contact__row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:clamp(28px,6vh,64px)}
 .contact__who{font-weight:800;font-size:clamp(16px,1.3vw,20px);margin-left:.4em}
 .copybtn__status{font-weight:900}
-.source{--pw:min(34vw,calc(var(--vh) * 66));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:clamp(20px,4vw,72px);margin-top:clamp(72px,14vh,170px);padding-top:clamp(20px,3vh,32px);border-top:5px solid var(--ink);border-radius:3px}
+/* the finale: the photo stands 77 % of the viewport tall (never above 1.15 × its 1500×2000 pixels), unless the title, the gap and the room the labels need (--lab) leave less */
+.source{--lab:clamp(168px,15vw,236px);--pw:min(calc(var(--vh) * 57.75),1725px,calc(100vw - 2 * var(--pad) - 26vw - clamp(20px,4vw,72px) - var(--lab)));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:clamp(20px,4vw,72px);margin-top:clamp(72px,14vh,170px);padding-top:clamp(20px,3vh,32px);border-top:5px solid var(--ink);border-radius:3px}
 .source__title{font-size:clamp(30px,5.2vw,92px);font-weight:900;line-height:1.14;letter-spacing:-.012em;align-self:start}
 .source__title span{display:block;white-space:nowrap}
-.source__photo{position:relative;width:var(--pw);margin-right:clamp(170px,19vw,290px)}
+.source__photo{position:relative;width:var(--pw);margin-right:var(--lab)}
 .source__photo img{border-radius:var(--r);width:100%}
 .source__photo figcaption{position:absolute;inset:0;pointer-events:none}
 .swatch{position:absolute;left:calc(var(--px) * 100%);top:calc(var(--py) * 100%);display:flex;align-items:center;font-weight:900;font-size:clamp(13px,1.3vw,20px);line-height:1;white-space:nowrap;transform:translateY(-50%)}
@@ -431,6 +443,7 @@ button{font:inherit;color:inherit}
   .glaze[data-open] .glaze__bar{border-radius:14px 0 0 14px}
   .glaze--fellow{--mt:64;--mh:74}.glaze--consultctr{--mt:36;--mh:62}.glaze--bigdata{--mt:36;--mh:62}.glaze--visit{--mt:98;--mh:26}.glaze--now{--mt:64;--mh:74}.glaze--consult{--mt:170;--mh:8}
   .glaze .glaze__label{position:relative;left:auto;right:auto;top:auto;height:auto;max-width:none;padding:0 0 0 34px;border:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;white-space:normal}
+  .glaze .glaze__label{margin-right:var(--pad);overflow-wrap:anywhere}   /* one left edge, full wrap, the right gutter kept (the road itself runs to the screen edge) */
   .glaze .glaze__label b{font-size:22px}
   .glaze__label::before{content:"";position:absolute;left:0;top:.2em;width:22px;height:22px;border-radius:8px;background:var(--col)}
   .glaze--consult .glaze__label{background:none;color:inherit;transform:none;flex-direction:column;align-items:flex-start;gap:0;white-space:normal;border-radius:0}
@@ -447,16 +460,19 @@ button{font:inherit;color:inherit}
 
   .motto{font-size:8.3vw}
   .contact__who{flex-basis:100%;margin-left:0}
-  .source{--pw:56vw;grid-template-columns:1fr}
+  .source{--pw:min(64vw,calc(100vw - 2 * var(--pad) - 112px));grid-template-columns:1fr}
   .source__photo{margin:0}
   .swatch{font-size:13px;--out:8px}
   .swatch::before{margin:0 6px 0 3px}
   .swatch--verm{left:calc(var(--px) * 100%);right:auto;flex-direction:row}
   .swatch--verm i{margin-right:0;margin-left:calc(clamp(16px,1.5vw,22px) / -2)}
   .swatch.swatch--verm::before{width:calc(var(--pw) * (1 - var(--px)) + var(--out,14px));margin:0 6px 0 3px;transform-origin:0 50%}
-  /* glove (y .69) and shovel (y .735) are 13 px apart on a phone: their pills step apart so they never overlap */
-  .swatch--verm b{transform:translateY(-17px)}
-  .swatch--shovel b{transform:translateY(4px)}
+  /* glove (y .69) and shovel (y .735) are only .06 × the photo's width apart: their pills step apart just enough to keep
+     28 px between centres (and the jeans pill moves down too on the narrowest phones), so the four never overlap */
+  .source{--step:max(0px,calc(28px - var(--pw) * .06))}
+  .swatch--verm b{transform:translateY(calc(var(--step) * -.7))}
+  .swatch--shovel b{transform:translateY(calc(var(--step) * .3))}
+  .swatch--cobalt b{transform:translateY(max(0px,calc(28px + var(--step) * .3 - var(--pw) * .1533)))}
   .foot{flex-direction:column;align-items:flex-start}
 }
 
@@ -591,6 +607,10 @@ html.anim .road.is-dry .glaze__bar,html.anim .road.is-dry .glaze__label{clip-pat
 .spot__glow{z-index:3;opacity:.32;mix-blend-mode:multiply}
 .spot__blade{position:absolute;z-index:4;left:89%;top:-7%;width:clamp(58px,6vw,92px);height:clamp(22px,2vw,30px);margin-top:-11px;border-radius:10px 10px 15px 15px;background:var(--amber);box-shadow:inset 0 -6px 0 #D97700;transform-origin:0 50%}
 .spot__blade::before{content:"";position:absolute;right:-16px;top:50%;width:20px;height:9px;margin-top:-4.5px;border-radius:5px;background:#5B6470}
+@media (max-width:700px){   /* phone: the blade gets its own strip under the heading; the wedge stays behind the photos (no glow over them) */
+  .stagepics{margin-top:clamp(84px,26vw,110px)}
+  .spot__glow{display:none}
+}
 html.anim .venues.is-quiet li{font-variation-settings:"wght" 500}
 
 /* #lab: tokens trail the pointer UNDER the text (news sits above them); before scroll-in they wait behind the numeral */
