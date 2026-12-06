@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>snow spike — engine go/no-go</title>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFC21A;font-family:"Chiron GoRound TC",sans-serif;font-weight:800;color:#14213D}
+.row{display:grid;grid-template-columns:1fr 300px;gap:0}
+.zone{position:relative;height:420px;background:linear-gradient(180deg,#FF9A5A,#FFB836 60%,#FFC21A)}
+.zone canvas.snowcv{position:absolute;inset:0;width:100%;height:100%}
+.zone p{position:absolute;left:24px;top:14px;margin:0;z-index:2;font-size:15px}
+.ref{height:420px;background:url(img/portrait-snow-full.webp) 88% 86%/520% auto no-repeat}
+.z2{height:170px;background:#FF8FA3}
+.z3{height:170px;background:#8FA77F}
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="zone" id="a" data-snow="hero"><p>A · bank, one long plough, pointer strokes</p></div>
+  <div class="ref" title="the real snow in his photo"></div>
+</div>
+<div class="row">
+  <div class="zone z2" id="b" data-snow="seam"><p>B · seam on pink</p></div>
+  <div class="ref" style="height:170px;background-position:96% 62%"></div>
+</div>
+<div class="zone z3" id="c" data-snow="seam"><p>C · seam on sage, ploughed across</p></div>
+<script src="snow.js"></script>
+<script>
+(function(){
+  function go(){
+    if(!Snow.init()){document.body.insertAdjacentHTML('beforeend','<p>no WebGL2</p>');window.__ready=true;return;}
+    var a=Snow.add(document.getElementById('a'),{seed:3,ground:[1,.72,.2]});
+    var b=Snow.add(document.getElementById('b'),{seed:9,ground:[1,.56,.64],shadow:[.62,.2,.3,.3]});
+    var c=Snow.add(document.getElementById('c'),{seed:14,ground:[.56,.655,.5],shadow:[.2,.3,.16,.32]});
+    // A: the big lane (as the hero scoop would do it), then three pointer-size strokes in what is left
+    var y=a.fh*.62,r=a.fh*.3,x;
+    for(x=-r;x<a.fw*.66;x+=1.5)a.plough(x,y,x+1.5,y,r);
+    var k;for(k=0;k<60;k++){var t=k/60,px=a.fw*(.72+.2*t),py=a.fh*(.35+.25*Math.sin(t*5));a.plough(px,py,px+a.fw*.2/60,a.fh*(.35+.25*Math.sin((t+1/60)*5)),4.5,true);}
+    for(k=0;k<40;k++){a.plough(a.fw*.8+k*.9,a.fh*.82-k*.25,a.fw*.8+k*.9+.9,a.fh*.82-k*.25-.25,3.5,true);}
+    // C: one stroke through a seam
+    for(x=c.fw*.2;x<c.fw*.7;x+=1.2)c.plough(x,c.fh*.5+Math.sin(x/9)*3,x+1.2,c.fh*.5+Math.sin((x+1.2)/9)*3,5);
+    Snow.flush();window.__ready=true;
+  }
+  if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('900 16px "Chiron GoRound TC"','NA-1999#/ULL?'),new Promise(function(r){setTimeout(r,1500)})]).then(go,go);}else go();
+})();
+</script>
+</body>
+</html>

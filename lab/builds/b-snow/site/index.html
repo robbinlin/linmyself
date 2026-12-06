@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>林彥光｜資料科學家：教學、工具、研究與演講</title>
+<meta name="description" content="林彥光，資料科學家。五門課的教學網站、三個自己做的工具、研究、演講與統計諮詢。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="林彥光｜資料科學家">
+<meta property="og:description" content="林彥光，資料科學家。五門課的教學網站、三個自己做的工具、研究、演講與統計諮詢。">
+<meta property="og:image" content="img/portrait-snow.jpg">
+<meta name="theme-color" content="#FF9A5A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>html{background:#FFC21A}</style>
+<script>
+(function(){var d=document.documentElement,s=location.search,off=null;
+try{off=localStorage.getItem('yk-motion')}catch(e){}
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var still=!/[?&]t=\d+/.test(s)&&(/[?&]still=1/.test(s)||off==='off'||(rm&&off!=='on'));
+d.classList.add('js',still?'still':'anim');
+try{if(!still&&sessionStorage.getItem('yk-wipe')){sessionStorage.removeItem('yk-wipe');d.classList.add('arriving');}}catch(e){}
+window.__failsafe=setTimeout(function(){if(!window.__ready){d.classList.remove('anim','arriving');d.classList.add('still','failsafe');}},2500);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612032300">
+<link rel="preload" as="image" href="img/fig-body.webp">
+</head>
+<body class="home">
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="nav">
+  <a class="nav__brand" href="#top"><span class="sticker" aria-hidden="true">彥光</span><span class="nav__name">林彥光</span><span class="nav__role">資料科學家</span></a>
+  <nav class="nav__links" aria-label="主選單">
+    <a href="#teaching">教學</a>
+    <a href="#tools">工具</a>
+    <a href="#research">研究</a>
+    <a href="#talks">演講</a>
+    <a class="nav__mail" href="mailto:robbinlin@ntsu.edu.tw">來信</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" aria-labelledby="name">
+  <div class="hero__stage">
+    <div class="hero__sun" aria-hidden="true"></div>
+    <div class="hero__head">
+      <h1 class="hero__name" id="name" aria-label="林彥光"><span class="g" aria-hidden="true">林</span><span class="g" aria-hidden="true">彥</span><span class="g g--light" aria-hidden="true">光<i class="shine"></i></span></h1>
+      <p class="hero__role"><strong class="tag">資料科學家</strong><span class="hero__latin" lang="en">Y. K. Lin</span></p>
+    </div>
+    <div class="hero__say">
+      <p class="hero__lead" data-rise>教統計，也把課做成網站、把分析做成工具。<span class="br"></span>專長是生物統計、高維度統計模型、機器學習與人工智慧。</p>
+      <p class="hero__cta" data-rise><a class="btn" href="#teaching">看教學網站</a><a class="btn btn--cream" href="#tools">試試我做的工具</a></p>
+    </div>
+    <div class="hero__yard" data-snow="hero" data-snow-pad="64">
+      <nav class="facets" aria-label="四個面向" data-clear>
+        <a class="facet" href="#teaching" data-facet="0" data-rise>
+          <span class="facet__k">教學</span>
+          <b class="facet__n">5</b>
+          <span class="facet__u">門課的教學網站</span>
+          <span class="facet__s">每門課都做成一個網站</span>
+        </a>
+        <a class="facet" href="#tools" data-facet="1" data-rise>
+          <span class="facet__k">工具</span>
+          <b class="facet__n">3</b>
+          <span class="facet__u">個自己做的工具</span>
+          <span class="facet__s">SPSScraft、DataFlow AI、資料生成器</span>
+        </a>
+        <a class="facet" href="#research" data-facet="2" data-rise>
+          <span class="facet__k">研究</span>
+          <b class="facet__n">200+</b>
+          <span class="facet__u">篇論文</span>
+          <span class="facet__s">四個方向，27 篇代表著作</span>
+        </a>
+        <a class="facet" href="#talks" data-facet="3" data-rise>
+          <span class="facet__k">演講</span>
+          <b class="facet__n">2007</b>
+          <span class="facet__u">年起做統計諮詢</span>
+          <span class="facet__s">到醫院講統計</span>
+        </a>
+      </nav>
+    </div>
+    <figure class="hero__fig">
+      <img class="hero__body" src="img/fig-body.webp" width="624" height="1351" alt="林彥光戴著毛帽、穿灰色雪衣，拿著黃色雪鏟對鏡頭笑" fetchpriority="high" decoding="sync">
+      <img class="hero__blade" src="img/fig-blade.webp" width="306" height="142" alt="" aria-hidden="true" decoding="sync">
+    </figure>
+    <svg class="scoop" viewBox="0 0 306 142" width="306" height="142" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="scoopfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84A"/><stop offset=".5" stop-color="#FFC21A"/><stop offset="1" stop-color="#EE9A14"/></linearGradient>
+        <clipPath id="scoopclip"><path d="M48.0 135.1L37.0 131.7L27.0 134.7L17.0 134.4L9.8 128.0L6.3 114.0L6.6 100.0L8.8 93.0L17.1 82.0L8.8 72.0L7.2 66.0L8.8 60.0L14.0 55.8L25.0 53.6L65.0 51.7L71.0 45.8L76.0 44.3L87.0 48.1L97.0 44.6L122.0 43.4L157.0 37.6L184.0 36.4L200.0 32.6L284.0 21.6L292.0 23.8L296.2 29.0L296.2 38.0L284.2 78.0L277.9 89.0L277.2 99.0L271.0 106.4L263.0 111.2L244.0 111.8L217.0 118.4L185.0 119.6L156.0 125.5L147.0 124.2L139.0 119.9L129.0 120.6L120.0 127.2L113.0 129.4L91.0 126.6L48.0 135.1Z"/></clipPath>
+      </defs>
+      <path d="M96 78L72 18L40 -22" fill="none" stroke="#4B5563" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48.0 135.1L37.0 131.7L27.0 134.7L17.0 134.4L9.8 128.0L6.3 114.0L6.6 100.0L8.8 93.0L17.1 82.0L8.8 72.0L7.2 66.0L8.8 60.0L14.0 55.8L25.0 53.6L65.0 51.7L71.0 45.8L76.0 44.3L87.0 48.1L97.0 44.6L122.0 43.4L157.0 37.6L184.0 36.4L200.0 32.6L284.0 21.6L292.0 23.8L296.2 29.0L296.2 38.0L284.2 78.0L277.9 89.0L277.2 99.0L271.0 106.4L263.0 111.2L244.0 111.8L217.0 118.4L185.0 119.6L156.0 125.5L147.0 124.2L139.0 119.9L129.0 120.6L120.0 127.2L113.0 129.4L91.0 126.6L48.0 135.1Z" fill="url(#scoopfill)"/>
+      <g clip-path="url(#scoopclip)" fill="none" stroke-linecap="round">
+        <path d="M-6 132L310 96" stroke="#C97A0E" stroke-width="20" opacity=".34"/>
+        <path d="M70 150L112 30M126 146L168 26M182 142L224 20M238 136L280 12" stroke="#FFE98A" stroke-width="8" opacity=".6"/>
+        <path d="M14 62L300 26" stroke="#FFF3B8" stroke-width="5" opacity=".7"/>
+      </g>
+      <rect x="84" y="62" width="26" height="34" rx="6" fill="#3F4856" transform="rotate(-20 97 79)"/>
+    </svg>
+  </div>
+  <p class="hero__six" aria-label="我做的六件事"><span>教書</span><span>做工具</span><span>做研究</span><span>上台演講</span><span>統計諮詢</span><span>帶實驗室</span></p>
+</section>
+
+<!-- ============ TEACHING ============ -->
+<section class="sec teaching" id="teaching" aria-labelledby="h-teaching">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <header class="sec__head wrap">
+    <h2 id="h-teaching">五門課，<span class="nb">五個網站</span></h2>
+    <p class="sec__lead">每門課都做成一個可以自學的網站。點課名進入。</p>
+  </header>
+  <ol class="lanes">
+    <li class="lane lane--measurement">
+      <a class="lane__link" href="https://robbinlin.github.io/teaching/measurement-and-statistics/">
+        <span class="lane__count"><b>12</b><i>章</i></span>
+        <span class="lane__body">
+          <strong class="lane__title">體育測驗與統計</strong>
+          <span class="lane__desc">大學部課程。48 集兩分鐘短片，配上可以動手玩的統計工具。</span>
+          <span class="lane__go">打開這門課的網站</span>
+        </span>
+        <span class="lane__shot"><img src="img/course-measurement.webp" width="1256" height="1120" alt="體育測驗與統計網站首頁" loading="lazy"></span>
+      </a>
+    </li>
+    <li class="lane lane--advstat">
+      <a class="lane__link" href="https://robbinlin.github.io/teaching/advanced-sports-statistics/">
+        <span class="lane__count"><b>8</b><i>章</i></span>
+        <span class="lane__body">
+          <strong class="lane__title">高等體育統計</strong>
+          <span class="lane__desc">研究所課程。24 集手繪動畫，附對照講義的 SPSS 操作。</span>
+          <span class="lane__go">打開這門課的網站</span>
+        </span>
+        <span class="lane__shot"><img src="img/course-advstat.webp" width="1256" height="1120" alt="高等體育統計網站首頁" loading="lazy"></span>
+      </a>
+    </li>
+    <li class="lane lane--multivariate">
+      <a class="lane__link" href="https://robbinlin.github.io/teaching/multivariate-data-analysis/">
+        <span class="lane__count"><b>11</b><i>章</i></span>
+        <span class="lane__body">
+          <strong class="lane__title">多變量統計</strong>
+          <span class="lane__desc">走進懸案書庫，挑一本研究懸案來破解。</span>
+          <span class="lane__go">打開這門課的網站</span>
+        </span>
+        <span class="lane__shot"><img src="img/course-multivariate.webp" width="1256" height="1120" alt="多變量統計網站的懸案書庫" loading="lazy"></span>
+      </a>
+    </li>
+    <li class="lane lane--realworld">
+      <a class="lane__link" href="https://robbinlin.github.io/teaching/real-world-sports-data/">
+        <span class="lane__count"><b>18</b><i>週</i></span>
+        <span class="lane__body">
+          <strong class="lane__title">真實世界運動<span class="nb">大數據分析</span></strong>
+          <span class="lane__desc">專題討論。用 37,822 位學生的運動調查資料，練習把分析決定寫下來。</span>
+          <span class="lane__go">打開這門課的網站</span>
+        </span>
+        <span class="lane__shot"><img src="img/course-realworld.webp" width="1256" height="1120" alt="真實世界運動大數據分析網站首頁" loading="lazy"></span>
+      </a>
+    </li>
+    <li class="lane lane--methods">
+      <a class="lane__link" href="https://robbinlin.github.io/teaching/research-methods/">
+        <span class="lane__count"><b>29</b><i>單元</i></span>
+        <span class="lane__body">
+          <strong class="lane__title">高等體育研究法</strong>
+          <span class="lane__desc">論文五章拆成小單元，每個單元寫出一段草稿。</span>
+          <span class="lane__go">打開這門課的網站</span>
+        </span>
+        <span class="lane__shot"><img src="img/course-methods.webp" width="1256" height="1120" alt="高等體育研究法網站首頁" loading="lazy"></span>
+      </a>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section class="sec tools" id="tools" aria-labelledby="h-tools">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <header class="sec__head wrap">
+    <h2 id="h-tools">自己做的<span class="nb">三個工具</span></h2>
+    <p class="sec__lead">一個把 SPSS 常用的統計搬進 jamovi，一個帶你從清理資料走到建模，一個替 SPSS 練習生出運動資料。</p>
+  </header>
+  <div class="yard wrap">
+    <article class="tool tool--craft">
+      <figure class="tool__shot"><img src="img/tool-spsscraft.webp" width="1003" height="826" alt="SPSScraft 畫的期刊圖：控制組與增強式訓練組在四個時間點的垂直跳高度，附誤差線" loading="lazy"></figure>
+      <div class="tool__body">
+        <p class="tool__kind">jamovi 模組</p>
+        <h3>SPSScraft</h3>
+        <p class="tool__desc">把 SPSS 常用的統計和運動科學分析做進 jamovi：輸出排版仿照 SPSS，能畫可以直接投稿的期刊圖，每個分析附中英文 APA 結果段落。</p>
+        <p class="tool__note">原型 v0.12.2，需要 jamovi 2.3 以上，檔案約 81 MB</p>
+        <a class="btn" href="https://www.dropbox.com/scl/fi/b02k1qimmzzrkmqa58fdm/SPSScraft_0.12.2.jmo?rlkey=iy55cad7i10c0p7crdxczb4k4&amp;dl=1">下載 SPSScraft</a>
+      </div>
+    </article>
+    <article class="tool tool--flow">
+      <figure class="tool__shot"><img src="img/tool-deck.webp" width="1256" height="785" alt="DataFlow AI 首頁，列出資料上傳、資料清理、視覺化分析與機器學習四項功能" loading="lazy"></figure>
+      <div class="tool__body">
+        <p class="tool__kind">結構化資料分析</p>
+        <h3>DataFlow AI</h3>
+        <p class="tool__desc">上傳 CSV 或 Excel，自動找出缺失值、重複值與異常值，畫圖探索，再從線性回歸到 XGBoost 訓練模型。</p>
+        <a class="btn" href="https://analyze-deck-tool.lovable.app/">打開 DataFlow AI</a>
+      </div>
+    </article>
+    <article class="tool tool--gen">
+      <figure class="tool__shot"><img src="img/tool-spss.webp" width="1256" height="785" alt="運動統計資料生成器的設定畫面，可選運動項目、統計方法與樣本數量" loading="lazy"></figure>
+      <div class="tool__body">
+        <p class="tool__kind">SPSS 練習資料</p>
+        <h3>運動統計<span class="nb">資料生成器</span></h3>
+        <p class="tool__desc">選一個運動項目、一種統計方法和樣本數，生成一份資料集，匯出成 Excel 或 CSV 給 SPSS 分析。</p>
+        <a class="btn" href="https://stats-to-spss.lovable.app/">打開資料生成器</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ RESEARCH ============ -->
+<section class="sec research" id="research" aria-labelledby="h-research">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <header class="sec__head wrap">
+    <h2 id="h-research">研究的<span class="nb">四個方向</span></h2>
+  </header>
+  <ul class="dirs wrap">
+    <li><span class="dirs__en" lang="en">Precision Health</span><strong>精準大健康</strong></li>
+    <li><span class="dirs__en" lang="en">AI &amp; Prediction</span><strong>人工智慧與<span class="nb">預測模型</span></strong></li>
+    <li><span class="dirs__en" lang="en">Psychometrics</span><strong>心理計量學</strong></li>
+    <li><span class="dirs__en" lang="en">Exercise &amp; Well-being</span><strong>運動與<span class="nb">身心健康</span></strong></li>
+  </ul>
+  <div class="recent wrap">
+    <h3>最近發表的三篇</h3>
+    <ol class="recent__list">
+      <li><span class="recent__y">2026</span><p class="recent__t" lang="en">Machine Learning Approaches to Identify Physical, Psychological, and Social Predictors of Worsening Frailty Transitions Among Community-Dwelling Older Adults: A Longitudinal Study</p><p class="recent__j" lang="en">Geriatrics &amp; Gerontology International 26 (4), e70467</p></li>
+      <li><span class="recent__y">2026</span><p class="recent__t" lang="en">Associations between the standard deviation of apparent temperature and sudden cardiac arrest during the Taipei Marathon, 2013–2024</p><p class="recent__j" lang="en">Frontiers in Physiology 17, 1843910</p></li>
+      <li><span class="recent__y">2026</span><p class="recent__t" lang="en">Loneliness and sarcopenia in aged care: the mediating role of fatigability</p><p class="recent__j" lang="en">Innovation in Aging 10 (6), igag023</p></li>
+    </ol>
+  </div>
+  <a class="door wrap" href="publications.html">
+    <b class="door__n" aria-hidden="true">27</b>
+    <span class="door__body">
+      <span class="door__line">運動與健康領域的代表作，2018 至 2026 年共 27 篇。</span>
+      <span class="btn">看 27 篇代表著作</span>
+    </span>
+  </a>
+</section>
+
+<!-- ============ TALKS ============ -->
+<section class="sec talks" id="talks" aria-labelledby="h-talks">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <div class="talks__top wrap">
+    <header class="sec__head">
+      <h2 id="h-talks">演講與<span class="nb">統計諮詢</span></h2>
+    </header>
+    <figure class="stagepics">
+      <div class="stagepics__wedge" aria-hidden="true"></div>
+      <img class="stagepics__a" src="img/talk-stage.webp" width="1305" height="898" alt="林彥光拿著麥克風在台上演講，身後的投影片是幾個彩色大圓" loading="lazy">
+      <img class="stagepics__b" src="img/talk-chart.webp" width="1119" height="801" alt="林彥光在講台上說明氣喘相關死亡率的長條圖" loading="lazy">
+      <figcaption>上台演講</figcaption>
+    </figure>
+  </div>
+  <div class="venues wrap">
+    <p class="venues__lead">受邀到醫院和衛生單位，講臨床試驗的統計原則。</p>
+    <h3>講過的地方</h3>
+    <ul class="venues__list">
+      <li>衛生福利部</li>
+      <li>署立台北醫院</li>
+      <li>台安醫院</li>
+      <li>雙和醫院</li>
+      <li>萬芳醫院</li>
+      <li>台北醫學大學附設醫院</li>
+    </ul>
+  </div>
+  <div class="consult wrap">
+    <h3>統計諮詢，<span class="nb">2007 年起</span></h3>
+    <ul class="consult__list">
+      <li>研究計畫的統計規劃：臨床試驗與調查的實驗設計、抽樣設計</li>
+      <li>問卷的設計、審閱與分析</li>
+      <li>用 SAS、R、Python、SPSS 做統計分析與資料探勘</li>
+      <li>解讀統計結果</li>
+      <li>協助論文發表</li>
+      <li>回覆審稿人的統計意見</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ LAB ============ -->
+<section class="sec lab" id="lab" aria-labelledby="h-lab">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <header class="sec__head wrap">
+    <h2 id="h-lab">實驗室近況</h2>
+    <p class="sec__lead">目前有 <b data-count="phd">5</b> 位博士生、<b data-count="msc">6</b> 位碩士生。<span class="br"></span>熱愛資料科學，不怕清資料清到髒兮兮。</p>
+  </header>
+  <ul class="crew wrap" aria-label="實驗室成員">
+    <li class="crew__m crew__m--phd"><span class="vh">博士生</span></li>
+    <li class="crew__m crew__m--phd"><span class="vh">博士生</span></li>
+    <li class="crew__m crew__m--phd"><span class="vh">博士生</span></li>
+    <li class="crew__m crew__m--phd"><span class="vh">博士生</span></li>
+    <li class="crew__m crew__m--phd"><span class="vh">博士生</span></li>
+    <li class="crew__m crew__m--msc"><span class="vh">碩士生</span></li>
+    <li class="crew__m crew__m--msc"><span class="vh">碩士生</span></li>
+    <li class="crew__m crew__m--msc"><span class="vh">碩士生</span></li>
+    <li class="crew__m crew__m--msc"><span class="vh">碩士生</span></li>
+    <li class="crew__m crew__m--msc"><span class="vh">碩士生</span></li>
+    <li class="crew__m crew__m--msc"><span class="vh">碩士生</span></li>
+  </ul>
+  <ol class="news wrap">
+    <li><span class="news__y">2026</span><p><span lang="en">“Flipped learning for leader empowering leadership among nurse leaders in residential aged care facilities: a pilot cluster quasi-experimental study”</span> 獲 BMC Medical Education 刊登</p></li>
+    <li><span class="news__y">2026</span><p>博士生鄭凱駿在 115 年全大運運動科學暨全民運動健康促進研討會發表：以賽事數據視角下探討中華職棒六隊對於好壞球數情境之攻擊表現分析</p></li>
+    <li><span class="news__y">2025</span><p>博士生陳享隆在 2025 世界運動科學大會（韓國）發表：<span lang="en">Gender as a Moderator in the Relationship Between Stress Coping Strategies and Athletic Burnout</span></p></li>
+    <li><span class="news__y">2025</span><p>博士生鄭凱駿在輔仁大學第 5 屆國際研討會發表：<span lang="en">Exploring the Impact of the Fly Ball Revolution on Batting Performance</span></p></li>
+    <li><span class="news__y">2025</span><p><span lang="en">“Application of machine learning models for baseball outcome prediction”</span> 獲 Applied Sciences 刊登</p></li>
+    <li><span class="news__y">2024</span><p>「團隊型運動運用機器學習預測比賽結果準確率之探討」獲 Physical Education Journal 刊登</p></li>
+  </ol>
+</section>
+
+<!-- ============ CAREER ============ -->
+<section class="sec career" id="career" aria-labelledby="h-career">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <header class="sec__head wrap">
+    <h2 id="h-career">一路走來</h2>
+    <p class="sec__lead">2007 年起提供統計諮詢，從研究設計、問卷設計、資料分析到回覆審稿意見。</p>
+  </header>
+  <div class="glaze wrap">
+    <ol class="glaze__rows">
+      <li class="g-row g-row--now" style="--from:2025;--to:2026.6"><span class="g-row__bar" aria-hidden="true"></span><p><strong>資料科學家</strong><span class="g-row__y">2025 至今</span></p></li>
+      <li class="g-row g-row--bd" style="--from:2019;--to:2021"><span class="g-row__bar" aria-hidden="true"></span><p><strong>主任</strong><span class="g-row__y">2019 — 2021</span><span class="g-row__org" lang="en">Research Center of Big Data, Taipei Medical University</span></p></li>
+      <li class="g-row g-row--uci" style="--from:2019;--to:2020"><span class="g-row__bar" aria-hidden="true"></span><p><strong>訪問學者</strong><span class="g-row__y">2019 — 2020</span><span class="g-row__org" lang="en">Center for Artificial Intelligence in Diagnostic Medicine, University of California, Irvine</span></p></li>
+      <li class="g-row g-row--brc" style="--from:2012;--to:2014"><span class="g-row__bar" aria-hidden="true"></span><p><strong>主任</strong><span class="g-row__y">2012 — 2014</span><span class="g-row__org" lang="en">Biostatistics and Research Consultation Center, Taipei Medical University</span></p></li>
+      <li class="g-row g-row--bc" style="--from:2011;--to:2021"><span class="g-row__bar" aria-hidden="true"></span><p><strong>研究員</strong><span class="g-row__y">2011 — 2021</span><span class="g-row__org" lang="en">Biostatistics Center, Taipei Medical University</span></p></li>
+      <li class="g-row g-row--con" style="--from:2007;--to:2026.6"><span class="g-row__bar" aria-hidden="true"></span><p><strong>統計諮詢</strong><span class="g-row__y">2007 至今</span></p></li>
+    </ol>
+    <ol class="glaze__years" aria-hidden="true">
+      <li style="--y:2007">2007</li><li style="--y:2011">2011</li><li style="--y:2015">2015</li><li style="--y:2019">2019</li><li style="--y:2023">2023</li><li style="--y:2026">2026</li>
+    </ol>
+  </div>
+  <p class="career__review wrap">擔任 Applied Nursing Research、Clinical Nursing Research、Science Progress、Heliyon、Advances in Therapy、BMJ、IJERPH 與體育學報等期刊的審查委員。</p>
+</section>
+
+<!-- ============ LIFE ============ -->
+<section class="sec life" id="life" aria-labelledby="h-life">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <header class="sec__head wrap">
+    <h2 id="h-life">講台之外</h2>
+  </header>
+  <div class="album wrap">
+    <figure class="album__main"><img src="img/life-watercolor.webp" width="1600" height="900" alt="水彩畫：林彥光和一個背書包的孩子在校門口自拍，兩人都在笑，書本飛在半空" loading="lazy"></figure>
+    <figure class="album__sketch"><img src="img/life-sketch.webp" width="960" height="1110" alt="素描風格的自拍：林彥光穿羽絨外套，頭髮翹起" loading="lazy"></figure>
+    <figure class="album__night"><img src="img/life-night.webp" width="640" height="480" alt="林彥光夜裡在街邊的側臉" loading="lazy"></figure>
+    <figure class="album__collage"><img src="img/life-collage.webp" width="800" height="1251" alt="黑白拼貼：林彥光穿西裝的幾張肖像與一條底片" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="sec contact" id="contact" aria-labelledby="h-contact">
+  <div class="seam" data-snow="seam" aria-hidden="true"></div>
+  <div class="contact__motto wrap">
+    <h2 id="h-contact" class="motto"><span class="motto__l">熱愛資料科學，</span><span class="motto__l">不怕清資料<span class="nb">清到<span class="dirty">髒兮兮</span>。</span></span></h2>
+    <p class="contact__actions">
+      <a class="btn btn--big" href="mailto:robbinlin@ntsu.edu.tw">寄信給林彥光</a>
+      <button class="btn btn--cream btn--big copy" type="button" data-copy="robbinlin@ntsu.edu.tw" hidden>複製信箱</button>
+      <span class="contact__addr">robbinlin@ntsu.edu.tw</span>
+    </p>
+    <p class="contact__hi">歡迎與本實驗室聯繫</p>
+    <p class="contact__tally" hidden aria-live="polite"></p>
+  </div>
+  <div class="source wrap">
+    <h3 class="source__h">原來都在<span class="nb">這張照片裡</span></h3>
+    <figure class="source__fig">
+      <img src="img/portrait-snow-full.webp" width="1200" height="1600" alt="沒有裁切的原照片：林彥光站在積雪的車道上，戴深藍毛帽、紅色手套，拿著黃色雪鏟對鏡頭笑" loading="lazy">
+      <ul class="source__keys">
+        <li class="k k--yellow" style="--x:84%;--y:72.5%"><i></i>雪鏟的黃</li>
+        <li class="k k--navy" style="--x:62.5%;--y:36.5%"><i></i>毛帽的深藍</li>
+        <li class="k k--red" style="--x:60%;--y:69%"><i></i>手套的紅</li>
+        <li class="k k--blue" style="--x:62%;--y:86%"><i></i>牛仔褲的藍</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <a class="foot__brand" href="#top"><span class="sticker" aria-hidden="true">彥光</span>林彥光</a>
+  <nav class="foot__links" aria-label="頁尾選單">
+    <a href="#teaching">教學</a>
+    <a href="#tools">工具</a>
+    <a href="#research">研究</a>
+    <a href="#talks">演講</a>
+    <a href="#lab">實驗室</a>
+    <a href="#career">一路走來</a>
+    <a href="#life">講台之外</a>
+  </nav>
+  <p class="foot__c">© 2026 林彥光　資料科學家</p>
+</footer>
+
+<script src="vendor/gsap.min.js?v=3151"></script>
+<script src="snow.js?v=202612032300"></script>
+<script src="main.js?v=202612032300"></script>
+</body>
+</html>
