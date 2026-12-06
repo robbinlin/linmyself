@@ -14,7 +14,7 @@
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var smooth = function (u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
   var outBack = function (u) { u = clamp(u, 0, 1); var c = 1.9, k = u - 1; return 1 + (c + 1) * k * k * k + c * k * k; };
-  var hero = null, track = null;
+  var hero = null, track = null, aperture = null;
 
   /* ───────── 動態 開／關 ───────── */
   function initPill() {
@@ -24,7 +24,7 @@
     b.addEventListener('click', function () {
       try { localStorage.setItem('lyk-motion', MOTION ? 'off' : 'on'); } catch (e) {}
       if (MOTION) {                       // off: drop to the finished static composition, live
-        MOTION = window.__motion = false; if (hero) { hero.destroy(); hero = null; } if (track) { track.destroy(); track = null; }
+        MOTION = window.__motion = false; if (hero) { hero.destroy(); hero = null; } if (track) { track.destroy(); track = null; } if (aperture) { aperture.destroy(); aperture = null; } if (toolsOff) { toolsOff(); toolsOff = null; }
         C.remove('anim', 'intro', 'engine', 'pt-in', 'pt-out'); C.add('still'); paint();
       } else {                            // on: start clean
         var had = qs.has('still'); qs.delete('still'); var q = qs.toString(); if (had) location.href = location.pathname + (q ? '?' + q : '') + location.hash; else location.reload();
@@ -51,14 +51,43 @@
   }
 
   /* ───────── index ⇄ publications: one cream push ───────── */
+  /* the giant 27 is a door: on index it floods the screen amber from the numeral (≤ 340 ms) carrying the same 27;
+     on publications.html that 27 lands as the live count numeral (FLIP from the stored rect, 420 ms) while the amber is
+     pushed off. Flags: sessionStorage lyk-pt='27' (read + removed by the <head> gate → html.pt-27) and lyk-27 (rect). */
+  function land27() {
+    var el = $('[data-count]'), r0 = null;
+    try { r0 = JSON.parse(sessionStorage.getItem('lyk-27') || 'null'); sessionStorage.removeItem('lyk-27'); } catch (e) {}
+    var done = function () { C.remove('pt-27', 'pt-out'); if (el) { el.style.transition = el.style.transform = el.style.transformOrigin = ''; } };
+    if (!el || !r0) { C.remove('pt-in'); done(); return; }
+    var r = el.getBoundingClientRect(), k = r0.h / (r.height || 1);
+    el.style.transformOrigin = '0 0'; el.style.transition = 'none';
+    el.style.transform = 'translate3d(' + (r0.x - r.left).toFixed(1) + 'px,' + (r0.y - r.top).toFixed(1) + 'px,0) scale(' + k.toFixed(4) + ')';
+    el.getBoundingClientRect(); C.remove('pt-in'); C.add('pt-out');
+    el.style.transition = 'transform .42s cubic-bezier(.2,.9,.25,1.04)'; el.style.transform = '';
+    setTimeout(done, 460);
+  }
+  function flood27(a) {
+    var n = $('.door__num', a), r = n.getBoundingClientRect(), cs = getComputedStyle(n);
+    var cx = r.left + r.width * .45, cy = r.top + r.height * .5, R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+    var o = D.createElement('div'); o.className = 'flood'; o.setAttribute('aria-hidden', 'true'); o.style.clipPath = 'circle(0px at ' + cx + 'px ' + cy + 'px)';
+    var c = D.createElement('span'); c.className = 'flood__n'; c.textContent = n.textContent;
+    c.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;font-size:' + cs.fontSize + ';letter-spacing:' + cs.letterSpacing;
+    D.body.appendChild(o); D.body.appendChild(c);
+    try { sessionStorage.setItem('lyk-pt', '27'); sessionStorage.setItem('lyk-27', JSON.stringify({ x: r.left, y: r.top, h: r.height })); } catch (err) {}
+    o.getBoundingClientRect();
+    o.style.transition = 'clip-path .34s cubic-bezier(.6,0,.3,1)'; o.style.clipPath = 'circle(' + Math.ceil(R + 20) + 'px at ' + cx + 'px ' + cy + 'px)';
+    setTimeout(function () { location.href = a.href; }, 350);
+  }
   function initPageChange() {
-    if (C.contains('pt-in')) requestAnimationFrame(function () { C.remove('pt-in'); C.add('pt-out'); setTimeout(function () { C.remove('pt-out'); }, 480); });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) { $$('.pt').forEach(function (n) { n.remove(); }); C.remove('pt-in', 'pt-out'); } });
+    if (C.contains('pt-27')) requestAnimationFrame(land27);
+    else if (C.contains('pt-in')) requestAnimationFrame(function () { C.remove('pt-in'); C.add('pt-out'); setTimeout(function () { C.remove('pt-out'); }, 480); });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { $$('.pt,.flood,.flood__n').forEach(function (n) { n.remove(); }); C.remove('pt-in', 'pt-out', 'pt-27'); } });
     D.addEventListener('click', function (e) {
       if (!MOTION || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       var a = e.target.closest ? e.target.closest('a[href]') : null; if (!a || a.target) return;
       if (!/^(publications|index)\.html([?#]|$)/.test(a.getAttribute('href'))) return;
       e.preventDefault();
+      if (a.hasAttribute('data-door') && $('.door__num', a)) { flood27(a); return; }
       var o = D.createElement('div'); o.className = 'pt'; D.body.appendChild(o);
       try { sessionStorage.setItem('lyk-pt', '1'); } catch (err) {}
       o.getBoundingClientRect(); o.classList.add('is-go');
@@ -285,11 +314,12 @@
      The amber blade leads the track: it pushes the heading's characters into a heap and off to the left, and the
      five numeral windows come in from where it cleared. The card of the numeral nearest the centre grows to full size.
      Kill switch: destroy() (pill off, viewport too small, any error) returns the static stacked rows. */
-  function trackOK() { return MOTION && FINE && window.innerWidth >= 1001 && window.innerHeight >= 620; }
+  function trackOK() { return MOTION && FINE && window.innerWidth >= 1024 && window.innerHeight >= 620; }
   function Track(sec) {
     var stage = $('.teach__stage', sec), title = $('.sec__title', sec), note = $('.sec__note', sec), list = $('.courses', sec),
       items = $$('.course', sec), links = $$('.course__link', sec), alive = true, raf = 0, cur = -1, last = -2, active = -2, G = null, lines = [], chars = [], btns = [];
-    var P = items.map(function (it) { return { num: $('.course__count', it), shot: $('.course__shot', it), text: $('.course__text', it) }; });
+    var P = items.map(function (it) { return { num: $('.course__count', it), n: $('.course__num', it), shot: $('.course__shot', it), text: $('.course__text', it), img: $('.course__shot img', it), svg: null }; });
+    var NS = 'http://www.w3.org/2000/svg', uid = 0;
     var titleHTML = title.innerHTML;
 
     sec.classList.add('is-pin');
@@ -310,8 +340,30 @@
     });
     stage.appendChild(idx);
 
+    /* moving numeral windows: SVG text clipPath over the screenshot (background-clip:text stays for the static rows only).
+       Geometry copies the static CSS: solid numeral in --c, the picture clipped to the same glyphs .028em up-left,
+       cropped like background-position/size (--pos, --size). */
+    function glyphs() {
+      P.forEach(function (o, i) {
+        if (o.svg) o.svg.remove();
+        var el = o.n, cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), w = el.offsetWidth, h = el.offsetHeight;
+        var probe = D.createElement('span'); probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.appendChild(probe);
+        var base = probe.offsetTop; probe.remove();
+        var it = items[i], ic = getComputedStyle(it), pos = (ic.getPropertyValue('--pos') || '50% 0').trim().split(/\s+/), size = parseFloat(ic.getPropertyValue('--size')) || 100;
+        var iw = w * size / 100, ih = iw * (o.img.getAttribute('height') / o.img.getAttribute('width')), ix = (w - iw) * parseFloat(pos[0]) / 100, iy = (h - ih) * parseFloat(pos[1] || 50) / 100;
+        var id = 'tw' + (++uid), off = -.028 * fs, txt = el.getAttribute('data-n'), col = (ic.getPropertyValue('--c') || '#14213D').trim();
+        var tAttr = 'x="0" y="' + base + '" font-size="' + fs + '" font-weight="900" letter-spacing="' + cs.letterSpacing + '" style="font-family:' + cs.fontFamily.replace(/"/g, "'") + ';font-variant-numeric:tabular-nums"';
+        var svg = D.createElementNS(NS, 'svg'); svg.setAttribute('class', 'course__glyph'); svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+        svg.innerHTML = '<defs><clipPath id="' + id + '"><text ' + tAttr + ' transform="translate(' + off + ' ' + off + ')">' + txt + '</text></clipPath></defs>' +
+          '<text ' + tAttr + ' fill="' + col + '">' + txt + '</text>' +
+          '<image href="' + o.img.src.replace(/&/g, '&amp;') + '" x="' + ix + '" y="' + iy + '" width="' + iw + '" height="' + ih + '" preserveAspectRatio="none" clip-path="url(#' + id + ')"/>';
+        el.appendChild(svg); o.svg = svg;
+      });
+    }
     function measure() {
       var i, r, sr, rows = {}, order = [], hr = 0;
+      glyphs();
       list.style.transform = blade.style.transform = note.style.transform = ''; chars.forEach(function (c) { c.style.transform = ''; });
       sr = stage.getBoundingClientRect(); var W = sr.width, VH = stage.clientHeight;
       chars.forEach(function (c, n) {
@@ -350,8 +402,7 @@
     function target() { return clamp((-sec.getBoundingClientRect().top / G.S - .03) / .94, 0, 1); }
     function tick() {
       raf = 0; if (!alive) return;
-      var t = target(); cur = cur < 0 ? t : cur + (t - cur) * .22; if (Math.abs(t - cur) < .0005) cur = t;
-      render(cur); if (cur !== t) raf = requestAnimationFrame(tick);
+      cur = target(); render(cur);                                    // a pure function of scroll: instant jumps are exact
     }
     function kick() { if (alive && !raf) raf = requestAnimationFrame(tick); }
     function go(i, smoothly) {
@@ -377,7 +428,7 @@
         if (blade.parentNode) stage.removeChild(blade); if (idx.parentNode) stage.removeChild(idx);
         title.innerHTML = titleHTML; title.removeAttribute('aria-label');
         list.style.transform = note.style.transform = ''; sec.style.height = '';
-        P.forEach(function (o) { o.shot.style.transform = o.text.style.transform = o.text.style.opacity = o.num.style.transform = ''; });
+        P.forEach(function (o) { o.shot.style.transform = o.text.style.transform = o.text.style.opacity = o.num.style.transform = ''; if (o.svg) { o.svg.remove(); o.svg = null; } });
         sec.classList.remove('is-pin');
       }
     };
@@ -395,10 +446,142 @@
     if (!had && track && location.hash.length > 1) { var t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }   // the pin changed the page height
   }
 
+  /* ───────── pin 1: 光 is an aperture ─────────
+     .photo becomes a tall wrapper (100vh + 120vh) holding a sticky 100vh stage: the still, un-zoomed photo (object-fit
+     cover, positioned in px so his whole face is in frame) under ONE 2D canvas that fills shovel yellow and
+     destination-outs a 光 glyph (≈45vh tall). render(p) is a pure function of scroll progress: the glyph scales about
+     the fattest ink point nearest its centre (distance transform of the rasterised glyph), pinned to the yellow
+     shovel blade in the photo, until the ink swallows the viewport at p≈.85; after that nothing is drawn.
+     The glyph is drawn at its true font size every frame (never a scaled bitmap), so the edge stays crisp.
+     The six-word line stays outside the stage. Same gate as the track: motion + fine pointer + ≥1024 wide. */
+  var SRC = { w: 1500, h: 2000, hat: 640, foot: 1520, mid: 1080, face: [840, 640, 1040, 960], blade: [1150, 1440] };
+  function Aperture(wrap) {
+    var fig = $('.photo', wrap), img = $('img', fig), stage = D.createElement('div'), cv = D.createElement('canvas'), ctx = cv.getContext('2d');
+    var alive = true, raf = 0, last = -1, G = null, PV = null;
+    var FONT = '"Chiron GoRound TC","PingFang TC","Noto Sans TC",sans-serif', GL = '光', RF = 400;
+    stage.className = 'ap__stage'; cv.className = 'ap__cv'; cv.setAttribute('aria-hidden', 'true');
+    img.loading = 'eager'; fig.insertBefore(stage, img); stage.appendChild(img); stage.appendChild(cv);
+    wrap.classList.add('is-ap');
+
+    /* rasterise 光 once (after the font is in): ink box + the pivot = max inscribed radius, nearest the ink centre */
+    function pivot() {
+      var N = 600, c = D.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = N;
+      x.font = '900 ' + RF + 'px ' + FONT; x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.fillText(GL, 100, 460);
+      var a = x.getImageData(0, 0, N, N).data, d = new Float32Array(N * N), i, X, Y, l = N, t = N, r = 0, b = 0, BIG = 1e6;
+      for (i = 0; i < N * N; i++) { if (a[i * 4 + 3] > 127) { d[i] = BIG; X = i % N; Y = (i / N) | 0; if (X < l) l = X; if (X > r) r = X; if (Y < t) t = Y; if (Y > b) b = Y; } else d[i] = 0; }
+      for (Y = 1; Y < N - 1; Y++) for (X = 1; X < N - 1; X++) { i = Y * N + X; if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - N] + 1, d[i - N - 1] + 1.414, d[i - N + 1] + 1.414); }
+      for (Y = N - 2; Y > 0; Y--) for (X = N - 2; X > 0; X--) { i = Y * N + X; if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + N] + 1, d[i + N + 1] + 1.414, d[i + N - 1] + 1.414); }
+      var mx = 0; for (i = 0; i < N * N; i++) if (d[i] > mx) mx = d[i];
+      var cx = (l + r) / 2, cy = (t + b) / 2, best = 1e9, px = cx, py = cy, rad = mx;
+      for (i = 0; i < N * N; i++) if (d[i] >= mx * .82) { X = i % N; Y = (i / N) | 0; var e = (X - cx) * (X - cx) + (Y - cy) * (Y - cy); if (e < best) { best = e; px = X; py = Y; rad = d[i]; } }
+      // all in units of the RF-px font, relative to the fillText origin (100, 460)
+      return { px: px - 100, py: py - 460, r: rad - 1.5, l: l - 100, t: t - 460, w: r - l, h: b - t };
+    }
+    function measure() {
+      var W = stage.clientWidth, VH = window.innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fig.style.height = Math.round(VH * 2.2) + 'px';
+      cv.width = Math.round(W * dpr); cv.height = Math.round(VH * dpr);
+      var k = Math.max(W / SRC.w, VH / SRC.h), iw = SRC.w * k, ih = SRC.h * k;
+      var oy = clamp(Math.max(VH / 2 - SRC.mid * k, Math.min(0, 34 - SRC.hat * k)), VH - ih, 0);     // whole face first, then the shovel
+      var ox = clamp(W / 2 - 960 * k, W - iw, 0);
+      img.style.objectPosition = ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px';
+      var face = { l: ox + SRC.face[0] * k, t: oy + SRC.face[1] * k, r: ox + SRC.face[2] * k, b: oy + SRC.face[3] * k };
+      var s0 = VH * .45 / PV.h;                                   // ink box ≈ 45vh tall at rest
+      var T = { x: ox + SRC.blade[0] * k, y: oy + SRC.blade[1] * k };   // the pivot sits on the yellow blade
+      var gl = function (tx, ty) { return { l: tx + (PV.l - PV.px) * s0, t: ty + (PV.t - PV.py) * s0, r: tx + (PV.l + PV.w - PV.px) * s0, b: ty + (PV.t + PV.h - PV.py) * s0 }; };
+      var g = gl(T.x, T.y), m = 28;                               // keep the window on screen and off his face
+      if (g.r > W - m) T.x -= g.r - (W - m); if (g.b > VH - m) T.y -= g.b - (VH - m); if (g.t < 90) T.y += 90 - g.t;
+      g = gl(T.x, T.y); if (g.t < face.b && g.b > face.t && g.l < face.r && g.r > face.l) T.x += face.r + 12 - g.l;
+      var far = 0; [[0, 0], [W, 0], [0, VH], [W, VH]].forEach(function (c) { far = Math.max(far, Math.hypot(c[0] - T.x, c[1] - T.y)); });
+      G = { W: W, VH: VH, dpr: dpr, s0: s0, T: T, sMax: far / (PV.r * s0) * 1.02 }; last = -1;
+    }
+    function render(p) {
+      if (p === last) return; last = p;
+      var g = G, u = clamp(p / .85, 0, 1);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      if (u >= 1) { cv.style.visibility = 'hidden'; return; }
+      cv.style.visibility = '';
+      var e = u * u * (3 - 2 * u), s = g.s0 * Math.exp(Math.log(g.sMax) * e), fs = RF * s;
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#FFC21A'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = '#000';
+      ctx.font = '900 ' + (fs * g.dpr).toFixed(2) + 'px ' + FONT; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(GL, (g.T.x - PV.px * s) * g.dpr, (g.T.y - PV.py * s) * g.dpr);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    function target() { var r = fig.getBoundingClientRect(); return clamp(-r.top / (r.height - G.VH), 0, 1); }
+    function tick() { raf = 0; if (alive) render(target()); }
+    function kick() { if (alive && !raf) raf = requestAnimationFrame(tick); }
+    function relayout() { if (!alive) return; measure(); render(target()); }
+    PV = pivot(); measure(); render(target());
+    window.addEventListener('scroll', kick, { passive: true });
+    return {
+      relayout: relayout,
+      destroy: function () {
+        alive = false; if (raf) cancelAnimationFrame(raf); window.removeEventListener('scroll', kick);
+        fig.insertBefore(img, stage); stage.remove(); img.style.objectPosition = ''; fig.style.height = ''; wrap.classList.remove('is-ap');
+      }
+    };
+  }
+  function initAperture() {
+    var wrap = $('.hero__photo'); if (!wrap || !$('.photo img', wrap)) return Promise.resolve();
+    var fontsIn = D.fonts && D.fonts.load ? D.fonts.load('900 100px "Chiron GoRound TC"', '光') : Promise.resolve();
+    return Promise.race([fontsIn, new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}).then(function () {
+      var sync = function () {
+        try {
+          if (trackOK()) { if (aperture) aperture.relayout(); else aperture = Aperture(wrap); }
+          else if (aperture) { aperture.destroy(); aperture = null; }
+        } catch (e) { if (window.console) console.warn(e); if (aperture) { try { aperture.destroy(); } catch (e2) {} aperture = null; } wrap.classList.remove('is-ap'); }
+      };
+      var rz = 0; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(sync, 140); });
+      sync();
+      if (aperture && location.hash.length > 1) { var t = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }   // the pin changed the page height
+    });
+  }
+
+  /* ───────── #research: a direction pushes the other three aside (hover / focus / tap) ───────── */
+  function initFields() {
+    var box = $('.fields'); if (!box) return;
+    var fs = $$('.field', box), on = null, hov = null;
+    var set = function () { var a = hov || on; box.classList.toggle('is-pick', !!a && MOTION); fs.forEach(function (f) { f.classList.toggle('is-on', f === a); }); };
+    fs.forEach(function (f) {
+      f.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { hov = f; set(); } });
+      f.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hov = null; set(); } });
+      f.addEventListener('focus', function () { on = f; set(); });                      // tap focuses (tabindex=0)
+      f.addEventListener('blur', function () { if (on === f) on = null; set(); });
+    });
+  }
+
+  /* ───────── #tools: each slab lies flat until it scrolls in, then a small amber blade slides under its foot and
+     tips it upright (3D, slight overshoot). One-shot per slab, queued 140 ms apart; three separate things, no line
+     between them. Only slabs still below the fold are laid flat, so reloads / jumps never hide anything. */
+  function initTools() {
+    var tools = $$('.tool'); if (!tools.length || !MOTION || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+    var next = 0, P = 'perspective(1100px) rotateX(';
+    function play(t) {
+      if (!t.classList.contains('is-flat')) return;
+      var now = performance.now(), delay = Math.max(0, next - now); next = Math.max(now, next) + 140;
+      var plate = $('.tool__plate', t), tilt = (getComputedStyle(t).getPropertyValue('--tilt') || '0deg').trim();
+      var b = D.createElement('span'); b.className = 'tool__blade'; b.setAttribute('aria-hidden', 'true');
+      var pl = plate.offsetLeft, pw = plate.offsetWidth, foot = plate.offsetTop + plate.offsetHeight;
+      b.style.left = pl + 'px'; b.style.top = (foot - 14) + 'px'; t.appendChild(b);
+      b.animate([{ transform: 'translate3d(-140px,0,0) scaleX(1)' }, { transform: 'translate3d(' + (pw * .42) + 'px,0,0) scaleX(1)', offset: .45 },
+        { transform: 'translate3d(' + (pw * .5) + 'px,0,0) scaleX(1)', offset: .6 }, { transform: 'translate3d(' + (pw + 60) + 'px,0,0) scaleX(0)' }],
+        { duration: 760, delay: delay, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'both' }).onfinish = function () { b.remove(); };
+      t.classList.remove('is-flat');
+      plate.animate([{ transform: P + '86deg) rotate(' + tilt + ')', easing: 'cubic-bezier(.35,0,.35,1)' }, { transform: P + '86deg) rotate(' + tilt + ')', offset: .28, easing: 'cubic-bezier(.3,.1,.4,1)' },
+        { transform: P + '-10deg) rotate(' + tilt + ')', offset: .74, easing: 'cubic-bezier(.4,0,.5,1)' }, { transform: P + '3deg) rotate(' + tilt + ')', offset: .88 }, { transform: P + '0deg) rotate(' + tilt + ')' }],
+        { duration: 900, delay: delay, fill: 'backwards' });
+    }
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); play(e.target); } }); }, { rootMargin: '0px 0px -18% 0px', threshold: .2 });
+    tools.forEach(function (t) { if (t.getBoundingClientRect().top > window.innerHeight * .82) { t.classList.add('is-flat'); io.observe(t); } });
+    toolsOff = function () { io.disconnect(); tools.forEach(function (t) { t.classList.remove('is-flat'); }); $$('.tool__blade').forEach(function (b) { b.remove(); }); };
+  }
+  var toolsOff = null;
+
   /* ───────── boot ───────── */
   function ready() { window.__ready = true; C.add('ready'); }
   function boot() {
-    initPill(); initCopy(); initPageChange(); initTrack();
+    initPill(); initCopy(); initPageChange(); initTrack(); initFields(); initTools();
     var stage = $('.hero__stage');
     if (!stage || !MOTION) { C.remove('intro'); ready(); return; }
     // fonts before pixels: the chips are rasterised with the real face (1.5 s timeout → system face, rebuilt later)
@@ -406,6 +589,7 @@
     var late = false, timeout = new Promise(function (res) { setTimeout(function () { late = true; res(); }, 1500); });
     Promise.race([fontsIn, timeout]).catch(function () {}).then(function () {
       if (!window.__motion) { ready(); return; }
+      initAperture();
       try { hero = new Hero(stage); hero.start(); } catch (e) { if (window.console) console.warn(e); if (window.__failsafe) window.__failsafe(); }
       ready();
     });

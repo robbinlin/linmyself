@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap&text=%E6%9E%97%E5%BD%A5%E5%85%89%E8%B3%87%E6%96%99%E7%A7%91%E5%AD%B8%E5%AE%B6" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612032330">
+<link rel="stylesheet" href="style.css?v=202612060600">
 <script>
 /* gate: .js always; .anim only when motion is allowed; 2.5 s failsafe drops every hidden-until-animated state */
 (function(){var d=document.documentElement,c=d.classList,q=location.search,pref='',rm=false,pt='';
@@ -24,10 +24,10 @@ try{pref=localStorage.getItem('lyk-motion')||''}catch(e){}
 try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 try{pt=sessionStorage.getItem('lyk-pt')||'';sessionStorage.removeItem('lyk-pt')}catch(e){}
 var still=/[?&]still=1(&|$)/.test(q)||pref==='off'||(rm&&pref!=='on');
-c.add('js');c.add(still?'still':'anim');if(pt&&!still)c.add('pt-in');
+c.add('js');c.add(still?'still':'anim');if(pt&&!still)c.add('pt-in');if(pt==='27'&&!still)c.add('pt-27');
 if(!still&&!location.hash)c.add('intro');
 window.__motion=!still;window.__ready=false;
-window.__failsafe=function(){c.remove('pt-in','intro');if(c.contains('anim')){c.remove('anim');c.add('still','failsafe')}};
+window.__failsafe=function(){c.remove('pt-in','pt-27','intro');if(c.contains('anim')){c.remove('anim');c.add('still','failsafe')}};
 setTimeout(function(){if(!window.__ready)window.__failsafe()},2500);
 })();
 </script>
@@ -401,6 +401,6 @@ setTimeout(function(){if(!window.__ready)window.__failsafe()},2500);
 
 <button class="motion" type="button" aria-pressed="true" hidden><span class="motion__dot" aria-hidden="true"></span>動態 <b class="motion__state">開</b></button>
 
-<script src="app.js?v=202612032330" defer></script>
+<script src="app.js?v=202612060600" defer></script>
 </body>
 </html>
