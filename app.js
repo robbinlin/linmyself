@@ -606,7 +606,7 @@
      progress. ONE canvas lies over the picture inside its figure (no text there); once the real image is fully painted
      the canvas is hidden, so the end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh;
      otherwise IntersectionObserver plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
-  var life = null, V = '202612060849';
+  var life = null, V = '202612061111';
   function Paint(sec, pinned) {
     var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
@@ -930,8 +930,9 @@
       $$('.glaze', road).forEach(function (g, i) {
         var s = parseFloat(g.style.getPropertyValue('--s')), e = parseFloat(g.style.getPropertyValue('--e')), bar = $('.glaze__bar', g), lab = $('.glaze__label', g);
         var d0 = (s - y0) / (y1 - y0) * T, dur = Math.max(120, (e - s) / (y1 - y0) * T), r = getComputedStyle(bar).borderTopLeftRadius;
+        var at = parseFloat(g.getAttribute('data-at')), dl = isNaN(at) ? d0 : (at - y0) / (y1 - y0) * T;   // where the words stand
         anims.push(bar.animate([{ clipPath: 'inset(-4px 100% -4px 0 round ' + r + ')' }, { clipPath: 'inset(-4px 0 -4px 0 round ' + r + ')' }], { duration: dur, delay: d0, easing: 'linear', fill: 'backwards' }));
-        anims.push(lab.animate([{ clipPath: 'inset(-4px 100% -4px 0)', transform: 'translateX(-14px)' }, { clipPath: 'inset(-4px 0 -4px 0)', transform: 'none' }], { duration: 420, delay: getComputedStyle(lab).position === 'absolute' ? d0 + 140 : 300 + i * 150, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' }));   // phone: the words are a list → top to bottom
+        anims.push(lab.animate([{ clipPath: 'inset(-4px 100% -4px 0)', transform: 'translateX(-14px)' }, { clipPath: 'inset(-4px 0 -4px 0)', transform: 'none' }], { duration: 420, delay: getComputedStyle(lab).position === 'absolute' ? dl + 140 : 300 + i * 150, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'backwards' }));   // phone: the words are a list → top to bottom
       });
       road.classList.remove('is-dry');
     }
