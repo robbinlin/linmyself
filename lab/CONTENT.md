@@ -229,7 +229,7 @@ img/talk-chart.jpg | alt: 林彥光在講台上說明氣喘相關死亡率的長
 2019
 2023
 2026
-資料科學家　2025 至今
+資料科學家　2007 至今
 2025 —
 資料科學家
 2019 — 2021
@@ -245,7 +245,7 @@ Biostatistics and Research Consultation Center, Taipei Medical University
 研究員
 Biostatistics Center, Taipei Medical University
 2007 年起提供統計諮詢，從研究設計、問卷設計、資料分析到回覆審稿意見。
-擔任 Applied Nursing Research、Clinical Nursing Research、Science Progress、Heliyon、Advances in Therapy、BMJ、IJERPH 與體育學報等期刊的審查委員。
+擔任 Applied Nursing Research、Clinical Nursing Research、Science Progress、Heliyon、Advances in Therapy、BMJ 與體育學報等期刊的審查委員。
 -- links:
 
 -- images:

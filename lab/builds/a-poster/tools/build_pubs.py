@@ -3,7 +3,7 @@
 import re, html, collections
 SRC = '/home/user/lab/source/publications.html'
 OUT = '/home/user/lab/builds/a-poster/site/publications.html'
-V = '202612060849'
+V = '202612061111'
 s = open(SRC, encoding='utf8').read()
 groups = collections.OrderedDict()
 for m in re.finditer(r'<h2 class="year-head[^"]*">(\d{4})</h2>\s*<ul[^>]*>(.*?)</ul>', s, re.S):
