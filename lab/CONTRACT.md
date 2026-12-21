@@ -25,7 +25,7 @@ His words, which are the whole brief: 「最精緻、最瘋狂、最令人驚豔
    |---|---|---|
    | `#top` | hero | 林彥光 · 資料科學家 |
    | `#teaching` | 5 course sites | 五門課，五個網站 |
-   | `#tools` | 3 tools | 自己做的三個工具 |
+   | `#tools` | 4 tools (3 online tools + the jamovi module SPSScraft) | 自己做的四個工具 |
    | `#research` | 4 directions, 3 recent papers, link to publications.html | 研究的四個方向 |
    | `#talks` | 6 venues + 6 consulting services | 演講與統計諮詢 |
    | `#lab` | 5 博士生 + 6 碩士生, 6 news items | 實驗室近況 |
@@ -37,7 +37,7 @@ His words, which are the whole brief: 「最精緻、最瘋狂、最令人驚豔
 4. **Do not print 爸**, and never state that the child in the watercolour is his. The section is 講台之外; alt text stays as in CONTENT.md.
 5. **Facts:** every word, number, name and URL comes from `/home/user/lab/CONTENT.md`. Never invent a statistic, venue, date, award, quote or caption. `200+` is not 200. Counts shown as objects (27 papers, 5+6 students, 5 courses) must be computed from the markup. `PDYK Lin` in one author list stays verbatim. URLs are copied character for character.
 6. **The two stage photos are from another event.** Caption them only 上台演講. Never put the six hospital/ministry names on, around or pointing at those photos, and do not use the text visible on their slides as content.
-7. **The three tools are independent.** Do not draw them as a pipeline or as steps 1→2→3.
+7. **The four tools are independent.** Do not draw them as a pipeline or as steps 1→2→3→4.
 8. Decorative marks must be obviously decoration. No axes, tick marks, bell curves, Galton boards, fake charts or read-outs. (He asked for the textbook-statistics look to be removed.)
 
 ## 2. Auspicious rules (he rejected an earlier version as 不吉利 — this is the easiest way to lose)
@@ -51,6 +51,7 @@ His words, which are the whole brief: 「最精緻、最瘋狂、最令人驚豔
 - The shovel is a wide flat yellow pusher that **moves sideways and clears a path**. It never digs down. Nothing is buried. Nothing is stuck upright in a mound. Filtered-out items are moved aside, never covered.
 - No strings of beads next to the portrait, no pale radial flower heads, no enlarged lone 4, **no vertical text anywhere (phones included)**, no blue + white + yellow as the dominant trio of a screen, no black-and-white mood. The B&W collage appears once, small, among colour.
 - No paper-doll, effigy or mascot version of him. He is always the photograph.
+- The hero counter for tools stays a big `3` (「3 個自己做的線上工具」, with 「還有一個 jamovi 模組」 beside it): with four tools a plain count would put an enlarged lone 4 under his name. The section heading may say 四個工具, as 研究的四個方向 already does.
 - Vermilion is a small accent (a tilted rounded sticker, a glove), never a ground for text and never the colour of his name.
 
 ## 3. Engineering order (binding)

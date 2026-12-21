@@ -2,14 +2,15 @@
 
 這個分支不是網站本體，而是施工工作區的備份，供之後接續。網站本體在 `main`，線上版本在 `gh-pages`，重做前的舊版在 `backup/v1-before-wild`。
 
-## 目前進度（2026-12-06）
+## 目前進度（2026-12-21）
 
 - 「一鏟一面」黃色海報版（`lab/builds/a-poster`）已完成並上線：https://robbinlin.github.io/linmyself/
-- 網站內容最後一次改動是 `main` 的 `971e1ec`，快取版號 `?v=202612061111`。在那之後 `main` 只多了 `.claude/CLAUDE.md`（給 Claude Code 讀的專案說明，不會發佈到線上）。
-- 上線後又改了兩次，都已上線：
+- 網站內容最後一次改動是 `main` 的 `7bc3fa2`，快取版號 `?v=202612210146`。`main` 另有 `.claude/CLAUDE.md`（給 Claude Code 讀的專案說明，不會發佈到線上）。
+- 上線後的修改，都已上線：
   - 修正高解析螢幕上「光」字放大到一半變成整片黃色。
   - 「一路走來」的資料科學家改為 2007 至今；審稿期刊拿掉 IJERPH（著作清單沒有動）。
-- 每個階段做了什麼、怎麼驗的，記在 `lab/builds/a-poster/NOTES.md`（第 1 到第 6 階段）。
+  - 「工具」區加入第四個工具「學術研究者雷達」。首頁下方的數字維持 3（3 個自己做的線上工具，還有一個 jamovi 模組），不放大單獨的 4。
+- 每個階段做了什麼、怎麼驗的，記在 `lab/builds/a-poster/NOTES.md`（第 1 到第 7 階段）。
 
 ## 還沒做的
 
@@ -95,6 +96,7 @@ node ../lab/review/smoke.js <輸出資料夾>
 - `phone-rest.js`：手機版各段靜止後的畫面（8811 埠的子路徑版本）。
 - `smoke.js`：線上網站的桌機與手機檢查（載入、字型、錯誤、橫向溢出）。
 - `career-shot.js`、`career-live.js`、`career-live-phone.js`：「一路走來」在六種寬度與線上的畫面。
+- `tools-shot.js`、`tools-motion.js`、`tools-live.js`：「工具」區在六種寬度的畫面、進場動畫與無腳本狀態、線上檢查。`tool-radar-plate.js`：「學術研究者雷達」卡片圖的拍法。
 
 ## 檢查時要記得的事
 

@@ -2,7 +2,7 @@
 
 ################ index.html ################
 title: 林彥光｜體育統計、資料科學與教學
-meta description: 林彥光，資料科學家。五門課的教學網站、三個自己做的工具、研究、演講與統計諮詢。
+meta description: 林彥光，資料科學家。五門課的教學網站、四個自己做的工具、研究、演講與統計諮詢。
 
 ==== [nav] ====
 彥光
@@ -37,7 +37,7 @@ Y. K. Lin
 五門課，五個網站
 02
 工具
-三個自己做的工具
+還有一個 jamovi 模組
 03
 研究
 四個方向，27 篇著作
@@ -47,7 +47,7 @@ Y. K. Lin
 5
 門課的教學網站
 3
-個自己做的工具
+個自己做的線上工具
 200+
 篇論文
 2007
@@ -56,7 +56,7 @@ Y. K. Lin
 看教學網站 -> #teaching
 試試我做的工具 -> #tools
 01 教學 五門課，五個網站 -> #teaching
-02 工具 三個自己做的工具 -> #tools
+02 工具 還有一個 jamovi 模組 -> #tools
 03 研究 四個方向，27 篇著作 -> #research
 04 演講 到醫院講統計 -> #talks
 -- images:
@@ -124,8 +124,8 @@ img/course-methods.jpg | alt: 高等體育研究法網站首頁
 
 ==== [tools] ====
 02　Tools
-自己做的三個工具
-一個把 SPSS 常用的統計搬進 jamovi，一個帶你從清理資料走到建模，一個替 SPSS 練習生出運動資料。
+自己做的四個工具
+一個把 SPSS 常用的統計搬進 jamovi，一個帶你從清理資料走到建模，一個替 SPSS 練習生出運動資料，一個從你的研究找到學術夥伴。
 jamovi 模組
 SPSScraft
 把 SPSS 常用的統計和運動科學分析做進 jamovi：輸出排版仿照 SPSS，能畫可以直接投稿的期刊圖，每個分析附中英文 APA 結果段落。
@@ -139,14 +139,20 @@ SPSS 練習資料
 運動統計資料生成器
 選一個運動項目、一種統計方法和樣本數，生成一份資料集，匯出成 Excel 或 CSV 給 SPSS 分析。
 打開資料生成器
+研究者搜尋
+學術研究者雷達
+上傳研究摘要或輸入關鍵字，從 Crossref、OpenAlex 等公開文獻裡，找出臺灣機構中做相近研究的人，附上代表論文、所屬機構與可查核的來源。
+打開研究者雷達
 -- links:
 jamovi 模組 SPSScraft 把 SPSS 常用的統計和運動科學分析做 -> https://www.dropbox.com/scl/fi/b02k1qimmzzrkmqa58fdm/SPSScraft_0.12.2.jmo?rlkey=iy55cad7i10c0p7crdxczb4k4&dl=1
 結構化資料分析 DataFlow AI 上傳 CSV 或 Excel，自動找出缺 -> https://analyze-deck-tool.lovable.app/
 SPSS 練習資料 運動統計資料生成器 選一個運動項目、一種統計方法和樣本數，生 -> https://stats-to-spss.lovable.app/
+研究者搜尋 學術研究者雷達 上傳研究摘要或輸入關鍵字，從 -> https://scholar-signal-radar.lovable.app/
 -- images:
 img/tool-spsscraft.png | alt: SPSScraft 畫的期刊圖：控制組與增強式訓練組在四個時間點的垂直跳高度，附誤差線
 img/tool-deck.jpg | alt: DataFlow AI 首頁，列出資料上傳、資料清理、視覺化分析與機器學習四項功能
 img/tool-spss.jpg | alt: 運動統計資料生成器的設定畫面，可選運動項目、統計方法與樣本數量
+img/tool-radar.webp | alt: 學術研究者雷達首頁，標語是「從你的研究出發，找到學術夥伴」，下方可以上傳研究摘要
 
 ==== [research] ====
 03　Research
