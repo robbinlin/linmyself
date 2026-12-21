@@ -377,7 +377,7 @@ button{font:inherit;color:inherit}
   .fig{grid-row:4}
   .facets{grid-column:1 / -1;grid-row:5;padding:30px 0 0;align-content:start}
   .facet__num{font-size:15.5vw}
-  .facet__cap{font-size:clamp(13.5px,4.3vw,15px)}
+  .facet__cap{font-size:15px}
   .facet__go{font-size:13.5px}
 }
 

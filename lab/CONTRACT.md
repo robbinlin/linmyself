@@ -51,7 +51,7 @@ His words, which are the whole brief: 「最精緻、最瘋狂、最令人驚豔
 - The shovel is a wide flat yellow pusher that **moves sideways and clears a path**. It never digs down. Nothing is buried. Nothing is stuck upright in a mound. Filtered-out items are moved aside, never covered.
 - No strings of beads next to the portrait, no pale radial flower heads, no enlarged lone 4, **no vertical text anywhere (phones included)**, no blue + white + yellow as the dominant trio of a screen, no black-and-white mood. The B&W collage appears once, small, among colour.
 - No paper-doll, effigy or mascot version of him. He is always the photograph.
-- The hero counter for tools stays a big `3` (「3 個自己做的線上工具」, with 「還有一個 jamovi 模組」 beside it): with four tools a plain count would put an enlarged lone 4 under his name. The section heading may say 四個工具, as 研究的四個方向 already does.
+- The hero counter for tools is a plain `4` (「4 個自己做的工具」). The owner chose this himself on 2026-12-21 when the fourth tool was added, so the "no enlarged lone 4" rule above does not apply to that counter; it still applies to decoration.
 - Vermilion is a small accent (a tilted rounded sticker, a glove), never a ground for text and never the colour of his name.
 
 ## 3. Engineering order (binding)
