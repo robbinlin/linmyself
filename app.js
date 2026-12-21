@@ -606,7 +606,7 @@
      progress. ONE canvas lies over the picture inside its figure (no text there); once the real image is fully painted
      the canvas is hidden, so the end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh;
      otherwise IntersectionObserver plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
-  var life = null, V = '202612210146';
+  var life = null, V = '202612210155';
   function Paint(sec, pinned) {
     var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
