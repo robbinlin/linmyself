@@ -569,7 +569,7 @@
   }
 
   /* ───────── #tools: each slab lies flat until it scrolls in, then a small amber blade slides under its foot and
-     tips it upright (3D, slight overshoot). One-shot per slab, queued 140 ms apart; three separate things, no line
+     tips it upright (3D, slight overshoot). One-shot per slab, queued 140 ms apart; separate things, no line
      between them. Only slabs still below the fold are laid flat, so reloads / jumps never hide anything. */
   function initTools() {
     var tools = $$('.tool'); if (!tools.length || !MOTION || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
@@ -606,7 +606,7 @@
      progress. ONE canvas lies over the picture inside its figure (no text there); once the real image is fully painted
      the canvas is hidden, so the end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh;
      otherwise IntersectionObserver plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
-  var life = null, V = '202612061111';
+  var life = null, V = '202612210146';
   function Paint(sec, pinned) {
     var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
