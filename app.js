@@ -606,7 +606,7 @@
      progress. ONE canvas lies over the picture inside its figure (no text there); once the real image is fully painted
      the canvas is hidden, so the end state IS the <img>. Pin: the .life block becomes a sticky stage over 150vh;
      otherwise IntersectionObserver plays it once, with a small 再畫一次 button. Layers not loaded yet → nothing is covered. */
-  var life = null, V = '202612210155';
+  var life = null, V = '202612251051';
   function Paint(sec, pinned) {
     var fig = $('.life__main', sec), img = $('img', fig), box = $('.life', sec);
     var cv = D.createElement('canvas'), ctx = cv.getContext('2d'), mk = D.createElement('canvas'), mx = mk.getContext('2d'), sc = D.createElement('canvas'), sx = sc.getContext('2d');
@@ -1074,10 +1074,36 @@
     };
   }
 
+  /* ───────── a private tool card. It ships as one encrypted file (AES-256-GCM, built by tools/vault.js) and exists only
+     on a device that holds the key: the key arrives once in a link (#k=…), is kept in this browser and taken out of the
+     address bar. Without a key nothing is fetched and nothing shows. A key that no longer opens the file is forgotten. */
+  function initVault(then) {
+    var NAME = 'lyk-vault', k = null, fresh = false, list = $('.tools'), called = false;
+    var done = function () { if (!called) { called = true; then(); } };
+    var m = /^#k=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+    try {
+      if (m) { k = m[1]; fresh = true; localStorage.setItem(NAME, k); history.replaceState(null, '', location.pathname + location.search + '#mine'); }
+      else k = localStorage.getItem(NAME);
+    } catch (e) { if (m) k = m[1]; }
+    if (!k || !list || !window.fetch || !window.crypto || !crypto.subtle || !window.TextDecoder) return done();
+    var raw;
+    try { raw = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '='), function (c) { return c.charCodeAt(0); }); } catch (e) { return done(); }
+    setTimeout(done, 1500);   // the other tools never wait longer than this
+    fetch('vault.bin?v=' + V).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
+      return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']).then(function (key) {
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, key, new Uint8Array(buf, 12));
+      }).then(function (plain) {
+        list.insertAdjacentHTML('beforeend', new TextDecoder().decode(plain));
+        var card = list.lastElementChild, off = $('[data-vault-off]', card);
+        if (off) off.addEventListener('click', function () { try { localStorage.removeItem(NAME); } catch (e) {} card.remove(); });
+      }, function () { try { localStorage.removeItem(NAME); } catch (e) {} });
+    }).catch(function () {}).then(function () { done(); if (fresh) jumpHash(); });
+  }
+
   /* ───────── boot ───────── */
   function ready() { window.__ready = true; C.add('ready'); }
   function boot() {
-    initPill(); initCopy(); initPageChange(); initTrack(); initFields(); initTools(); initLife(); initSource(); initRub(); initCareer(); initTalks(); initLab();
+    initPill(); initCopy(); initPageChange(); initTrack(); initFields(); initVault(initTools); initLife(); initSource(); initRub(); initCareer(); initTalks(); initLab();
     var stage = $('.hero__stage');
     if (!stage || !MOTION) { C.remove('intro'); ready(); return; }
     // fonts before pixels: the chips are rasterised with the real face (1.5 s timeout → system face, rebuilt later)
