@@ -177,6 +177,13 @@ button{font:inherit;color:inherit}
 .tool__req span{font-weight:800;font-size:.86em;line-height:1;padding:.55em .8em;border-radius:999px;box-shadow:inset 0 0 0 2.5px var(--cream)}
 .tool__go{margin-top:1.5em}
 .tool__go:hover{background:var(--slab)}
+/* a private card: it is in the page only on a device that holds its key (app.js initVault) */
+.tool--mine{--tilt:-2.2deg;--slab:var(--ink)}
+.tool--mine .tool__kind{color:var(--cream)}
+.tool--mine .tool__go:hover{background:var(--cream2)}
+.tool__mine{display:inline-block;margin-left:.5em;font-weight:900;font-size:clamp(13px,1.05vw,16px);line-height:1;padding:.5em .85em .54em;border-radius:999px;box-shadow:inset 0 0 0 2.5px var(--cream)}
+.tool__off{display:flex;align-items:center;min-height:44px;margin-top:.7em;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;font-size:.88em;text-align:left;text-decoration:underline;text-underline-offset:.22em;cursor:pointer;opacity:.86}
+.tool__off:hover{opacity:1}
 
 /* ───────────── 研 research ───────────── */
 .sec--research{background:var(--shovel)}

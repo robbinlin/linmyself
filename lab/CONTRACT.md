@@ -39,6 +39,7 @@ His words, which are the whole brief: 「最精緻、最瘋狂、最令人驚豔
 6. **The two stage photos are from another event.** Caption them only 上台演講. Never put the six hospital/ministry names on, around or pointing at those photos, and do not use the text visible on their slides as content.
 7. **The four tools are independent.** Do not draw them as a pipeline or as steps 1→2→3→4.
 8. Decorative marks must be obviously decoration. No axes, tick marks, bell curves, Galton boards, fake charts or read-outs. (He asked for the textbook-statistics look to be removed.)
+9. **One tool card is private.** It is not in the markup: its HTML is sealed in `site/vault.bin` (AES-256-GCM, `tools/vault.js`), and `app.js` `initVault` adds it as `.tool--mine` only on a device that holds the owner's key (it arrives once as `#k=…` and is kept in localStorage `lyk-vault`). Public counts and headings stay at four. Never write its name, URL, screenshot or key into any file or commit message that is pushed; its fragment and key file live outside the repository.
 
 ## 2. Auspicious rules (he rejected an earlier version as 不吉利 — this is the easiest way to lose)
 
